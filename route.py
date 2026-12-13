@@ -697,23 +697,38 @@ def register_routes(app):
             if not first_name:
                 error = 'Please enter your first name.'
                 error_field = 'first_name'
+            elif len(first_name) > 30:
+                error = 'First name is too long (maximum 30 characters).'
+                error_field = 'first_name'
             elif not name_pattern.match(first_name):
                 error = 'First name must be 2–30 letters only (no numbers or symbols).'
                 error_field = 'first_name'
             elif not last_name:
                 error = 'Please enter your last name.'
                 error_field = 'last_name'
+            elif len(last_name) > 30:
+                error = 'Last name is too long (maximum 30 characters).'
+                error_field = 'last_name'
             elif not name_pattern.match(last_name):
                 error = 'Last name must be 2–30 letters only (no numbers or symbols).'
                 error_field = 'last_name'
-            elif not email or not email_pattern.match(email):
+            elif not email:
+                error = 'Please enter your email address.'
+                error_field = 'email'
+            elif len(email) > 100:
+                error = 'Email address is too long (maximum 100 characters).'
+                error_field = 'email'
+            elif not email_pattern.match(email):
                 error = 'Please enter a valid email address.'
                 error_field = 'email'
             elif not password:
                 error = 'Please enter a password.'
                 error_field = 'password'
-            elif len(password) < 8 or len(password) > 64:
-                error = 'Password must be 8 to 64 characters long.'
+            elif len(password) > 64:
+                error = 'Password is too long (maximum 64 characters).'
+                error_field = 'password'
+            elif len(password) < 8:
+                error = 'Password must be at least 8 characters long.'
                 error_field = 'password'
             elif not re.search(r"[A-Z]", password) or not re.search(r"[a-z]", password) or not re.search(r"\d", password) or not re.search(r"[^A-Za-z0-9]", password):
                 error = 'Password must include uppercase, lowercase, a number, and a special character.'

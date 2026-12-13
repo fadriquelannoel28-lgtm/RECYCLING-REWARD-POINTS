@@ -38,8 +38,11 @@
             <div class="row g-2 mb-3">
               <div class="col-12 col-sm-6">
                 <div class="messenger-field-group {% if error and error_field == 'first_name' %}has-error{% endif %}" id="firstNameGroup">
-                  <label class="form-label" for="regFirstName">First Name</label>
-                  <input type="text" name="first_name" id="regFirstName" maxlength="30" class="form-control {% if error and error_field == 'first_name' %}is-invalid{% endif %}" placeholder="Juan" value="{{ first_name|default('') }}" autocomplete="given-name">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label mb-0" for="regFirstName">First Name</label>
+                    <small class="text-muted" id="regFirstNameCount" style="font-size: 0.72rem;">{{ (first_name|default(''))|length }}/30</small>
+                  </div>
+                  <input type="text" name="first_name" id="regFirstName" class="form-control {% if error and error_field == 'first_name' %}is-invalid{% endif %}" placeholder="Juan" value="{{ first_name|default('') }}" autocomplete="given-name">
                   <div class="messenger-error-msg" id="firstNameError" {% if not (error and error_field == 'first_name') %}style="display: none;"{% endif %}>
                     <i class="bi bi-exclamation-circle"></i>
                     <span class="msg-text">{{ error if (error and error_field == 'first_name') else 'Please enter your first name.' }}</span>
@@ -48,8 +51,11 @@
               </div>
               <div class="col-12 col-sm-6">
                 <div class="messenger-field-group {% if error and error_field == 'last_name' %}has-error{% endif %}" id="lastNameGroup">
-                  <label class="form-label" for="regLastName">Last Name</label>
-                  <input type="text" name="last_name" id="regLastName" maxlength="30" class="form-control {% if error and error_field == 'last_name' %}is-invalid{% endif %}" placeholder="Dela Cruz" value="{{ last_name|default('') }}" autocomplete="family-name">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label mb-0" for="regLastName">Last Name</label>
+                    <small class="text-muted" id="regLastNameCount" style="font-size: 0.72rem;">{{ (last_name|default(''))|length }}/30</small>
+                  </div>
+                  <input type="text" name="last_name" id="regLastName" class="form-control {% if error and error_field == 'last_name' %}is-invalid{% endif %}" placeholder="Dela Cruz" value="{{ last_name|default('') }}" autocomplete="family-name">
                   <div class="messenger-error-msg" id="lastNameError" {% if not (error and error_field == 'last_name') %}style="display: none;"{% endif %}>
                     <i class="bi bi-exclamation-circle"></i>
                     <span class="msg-text">{{ error if (error and error_field == 'last_name') else 'Please enter your last name.' }}</span>
@@ -59,8 +65,11 @@
             </div>
 
             <div class="messenger-field-group mb-3 {% if error and error_field == 'email' %}has-error{% endif %}" id="regEmailGroup">
-              <label class="form-label" for="regEmail">Email Address</label>
-              <input type="email" name="email" id="regEmail" maxlength="100" class="form-control {% if google_linked_email %}bg-light{% endif %} {% if error and error_field == 'email' %}is-invalid{% endif %}" placeholder="name@example.com" value="{{ email|default('') }}" autocomplete="email" {% if google_linked_email %}readonly{% endif %}>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label mb-0" for="regEmail">Email Address</label>
+                <small class="text-muted" id="regEmailCount" style="font-size: 0.72rem;">{{ (email|default(''))|length }}/100</small>
+              </div>
+              <input type="email" name="email" id="regEmail" class="form-control {% if google_linked_email %}bg-light{% endif %} {% if error and error_field == 'email' %}is-invalid{% endif %}" placeholder="name@example.com" value="{{ email|default('') }}" autocomplete="email" {% if google_linked_email %}readonly{% endif %}>
               <div class="messenger-error-msg" id="regEmailError" {% if not (error and error_field == 'email') %}style="display: none;"{% endif %}>
                 <i class="bi bi-exclamation-circle"></i>
                 <span class="msg-text">{{ error if (error and error_field == 'email') else 'Please enter a valid email address.' }}</span>
@@ -68,9 +77,12 @@
             </div>
 
             <div class="messenger-field-group mb-3 {% if error and error_field == 'password' %}has-error{% endif %}" id="regPassGroup">
-              <label class="form-label" for="regPass">Password</label>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label mb-0" for="regPass">Password</label>
+                <small class="text-muted" id="regPassCount" style="font-size: 0.72rem;">0/64</small>
+              </div>
               <div class="input-group">
-                <input type="password" name="password" id="regPass" maxlength="64" class="form-control {% if error and error_field == 'password' %}is-invalid{% endif %}" placeholder="Create password" autocomplete="new-password">
+                <input type="password" name="password" id="regPass" class="form-control {% if error and error_field == 'password' %}is-invalid{% endif %}" placeholder="Create password" autocomplete="new-password">
                 <button type="button" class="btn btn-outline-secondary toggle-password" data-target="regPass" aria-label="Toggle password visibility">
                   <i class="bi bi-eye"></i>
                 </button>
@@ -100,7 +112,7 @@
             <div class="messenger-field-group mb-3 {% if error and error_field == 'confirm_password' %}has-error{% endif %}" id="regConfirmGroup">
               <label class="form-label" for="regConfirmPass">Confirm Password</label>
               <div class="input-group">
-                <input type="password" name="confirm_password" id="regConfirmPass" maxlength="64" class="form-control {% if error and error_field == 'confirm_password' %}is-invalid{% endif %}" placeholder="Repeat password" autocomplete="new-password">
+                <input type="password" name="confirm_password" id="regConfirmPass" class="form-control {% if error and error_field == 'confirm_password' %}is-invalid{% endif %}" placeholder="Repeat password" autocomplete="new-password">
                 <button type="button" class="btn btn-outline-secondary toggle-password" data-target="regConfirmPass" aria-label="Toggle password visibility">
                   <i class="bi bi-eye"></i>
                 </button>
@@ -261,6 +273,138 @@
           pwBar.className = 'progress-bar bg-success';
           pwLabel.className = 'small fw-semibold text-success';
           pwLabel.textContent = 'Strong';
+        }
+      });
+    }
+
+    const regForm = document.getElementById('registerForm');
+    const firstInput = document.getElementById('regFirstName');
+    const lastInput = document.getElementById('regLastName');
+    const emailInput = document.getElementById('regEmail');
+    const confirmInput = document.getElementById('regConfirmPass');
+    const firstCount = document.getElementById('regFirstNameCount');
+    const lastCount = document.getElementById('regLastNameCount');
+    const emailCount = document.getElementById('regEmailCount');
+    const passCount = document.getElementById('regPassCount');
+    const nameRegex = /^[A-Za-zÀ-ÿ\s.\-']+$/;
+    const emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+
+    function setRegFieldError(inputEl, groupId, errId, msg) {
+      const grp = document.getElementById(groupId);
+      const err = document.getElementById(errId);
+      if (msg) {
+        if (inputEl) inputEl.classList.add('is-invalid');
+        if (grp) grp.classList.add('has-error');
+        if (err) {
+          const span = err.querySelector('.msg-text');
+          if (span) span.textContent = msg;
+          err.style.display = 'flex';
+        }
+        return false;
+      }
+      if (inputEl) inputEl.classList.remove('is-invalid');
+      if (grp) grp.classList.remove('has-error');
+      if (err) err.style.display = 'none';
+      return true;
+    }
+
+    function updateCounter(el, len, max) {
+      if (!el) return;
+      el.textContent = len + '/' + max;
+      el.classList.toggle('text-danger', len > max);
+      el.classList.toggle('fw-bold', len > max);
+      el.classList.toggle('text-muted', len <= max);
+    }
+
+    function validateNameField(inputEl, groupId, errId, countEl, label, showEmpty) {
+      const raw = inputEl ? inputEl.value : '';
+      const val = raw.trim();
+      updateCounter(countEl, raw.length, 30);
+      if (!val) return setRegFieldError(inputEl, groupId, errId, showEmpty ? ('Please enter your ' + label.toLowerCase() + '.') : '');
+      if (val.length > 30) return setRegFieldError(inputEl, groupId, errId, label + ' is too long (maximum 30 characters).');
+      if (val.length < 2) return setRegFieldError(inputEl, groupId, errId, label + ' must be at least 2 characters.');
+      if (!nameRegex.test(val)) return setRegFieldError(inputEl, groupId, errId, label + ' must contain letters only (no numbers or symbols).');
+      return setRegFieldError(inputEl, groupId, errId, '');
+    }
+
+    function validateEmailField(showEmpty) {
+      const raw = emailInput ? emailInput.value : '';
+      const val = raw.trim();
+      updateCounter(emailCount, raw.length, 100);
+      if (!val) return setRegFieldError(emailInput, 'regEmailGroup', 'regEmailError', showEmpty ? 'Please enter your email address.' : '');
+      if (val.length > 100) return setRegFieldError(emailInput, 'regEmailGroup', 'regEmailError', 'Email address is too long (maximum 100 characters).');
+      if (!emailRegex.test(val)) return setRegFieldError(emailInput, 'regEmailGroup', 'regEmailError', 'Please enter a valid email address.');
+      return setRegFieldError(emailInput, 'regEmailGroup', 'regEmailError', '');
+    }
+
+    function validatePassField(showEmpty) {
+      const val = regPass ? regPass.value : '';
+      updateCounter(passCount, val.length, 64);
+      if (!val) return setRegFieldError(regPass, 'regPassGroup', 'regPassError', showEmpty ? 'Please enter a password.' : '');
+      if (val.length > 64) return setRegFieldError(regPass, 'regPassGroup', 'regPassError', 'Password is too long (maximum 64 characters).');
+      if (val.length < 8) return setRegFieldError(regPass, 'regPassGroup', 'regPassError', 'Password must be at least 8 characters.');
+      if (!/[A-Z]/.test(val) || !/[a-z]/.test(val) || !/\d/.test(val) || !/[^A-Za-z0-9]/.test(val)) {
+        return setRegFieldError(regPass, 'regPassGroup', 'regPassError', 'Password must include uppercase, lowercase, a number, and a special character.');
+      }
+      return setRegFieldError(regPass, 'regPassGroup', 'regPassError', '');
+    }
+
+    function validateConfirmField(showEmpty) {
+      const pw = regPass ? regPass.value : '';
+      const cf = confirmInput ? confirmInput.value : '';
+      if (!cf) return setRegFieldError(confirmInput, 'regConfirmGroup', 'regConfirmError', showEmpty ? 'Please confirm your password.' : '');
+      if (cf !== pw) return setRegFieldError(confirmInput, 'regConfirmGroup', 'regConfirmError', 'Passwords do not match.');
+      return setRegFieldError(confirmInput, 'regConfirmGroup', 'regConfirmError', '');
+    }
+
+    if (firstInput) {
+      firstInput.addEventListener('input', function() { validateNameField(firstInput, 'firstNameGroup', 'firstNameError', firstCount, 'First name', false); });
+      firstInput.addEventListener('blur', function() { validateNameField(firstInput, 'firstNameGroup', 'firstNameError', firstCount, 'First name', true); });
+    }
+    if (lastInput) {
+      lastInput.addEventListener('input', function() { validateNameField(lastInput, 'lastNameGroup', 'lastNameError', lastCount, 'Last name', false); });
+      lastInput.addEventListener('blur', function() { validateNameField(lastInput, 'lastNameGroup', 'lastNameError', lastCount, 'Last name', true); });
+    }
+    if (emailInput && !emailInput.readOnly) {
+      emailInput.addEventListener('input', function() { validateEmailField(false); });
+      emailInput.addEventListener('blur', function() { validateEmailField(true); });
+    }
+    if (regPass) {
+      regPass.addEventListener('input', function() {
+        validatePassField(false);
+        if (confirmInput && confirmInput.value) validateConfirmField(false);
+      });
+      regPass.addEventListener('blur', function() { validatePassField(true); });
+    }
+    if (confirmInput) {
+      confirmInput.addEventListener('input', function() { validateConfirmField(false); });
+      confirmInput.addEventListener('blur', function() { validateConfirmField(true); });
+    }
+    if (termsCheck) {
+      termsCheck.addEventListener('change', function() {
+        if (this.checked) {
+          this.classList.remove('is-invalid');
+          if (termsError) termsError.style.display = 'none';
+        }
+      });
+    }
+    if (regForm) {
+      regForm.addEventListener('submit', function(e) {
+        const okFirst = validateNameField(firstInput, 'firstNameGroup', 'firstNameError', firstCount, 'First name', true);
+        const okLast = validateNameField(lastInput, 'lastNameGroup', 'lastNameError', lastCount, 'Last name', true);
+        const okEmail = emailInput && emailInput.readOnly ? true : validateEmailField(true);
+        const okPass = validatePassField(true);
+        const okConfirm = validateConfirmField(true);
+        let okTerms = true;
+        if (termsCheck && !termsCheck.checked) {
+          okTerms = false;
+          termsCheck.classList.add('is-invalid');
+          if (termsError) termsError.style.display = 'flex';
+        }
+        if (!okFirst || !okLast || !okEmail || !okPass || !okConfirm || !okTerms) {
+          e.preventDefault();
+          const firstBad = regForm.querySelector('.is-invalid');
+          if (firstBad && firstBad.focus) firstBad.focus();
         }
       });
     }
