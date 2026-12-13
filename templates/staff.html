@@ -1323,11 +1323,12 @@
         </div>
 
         <div class="card border-0 shadow-sm p-4 bg-white rounded-1 gap-2 mb-3">
-          <h5 class="fw-bold mb-3" style="color: var(--eco-forest);">Recently Verified Residents ({{ verified_verifications|length }})</h5>
+          <h5 class="fw-bold mb-3" style="color: var(--eco-forest);">Residents Status ({{ resident_status_list|length }})</h5>
           <div class="d-none">
             <div id="recentlyVerifiedToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
               <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
                 <input type="hidden" name="tab" value="verifications">
+                <input type="hidden" name="verif_status" value="{{ verif_status_filter }}">
                 <div class="input-group input-group-sm" style="width: auto;">
                   <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
                   <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
@@ -1339,6 +1340,17 @@
                   <input type="{{ 'date' if staff_period == 'daily' else ('month' if staff_period == 'monthly' else ('number' if staff_period == 'yearly' else 'text')) }}" name="period_val" value="{{ staff_period_val }}" class="form-control js-period-val {% if staff_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if staff_period == 'daily' else (today_month if staff_period == 'monthly' else today_year) }}">
                 </div>
               </form>
+              <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center">
+                <input type="hidden" name="tab" value="verifications">
+                <input type="hidden" name="period" value="{{ staff_period }}">
+                <input type="hidden" name="period_val" value="{{ staff_period_val }}">
+                <select name="verif_status" class="form-select fw-semibold border-success text-success" style="height: 36px; min-width: 122px; border-radius: 9999px; padding: 0 2rem 0 0.9rem; font-size: 0.85rem; line-height: 34px;" onchange="this.form.submit()" aria-label="Filter resident status">
+                  <option value="all" {% if verif_status_filter == 'all' %}selected{% endif %}>All</option>
+                  <option value="verified" {% if verif_status_filter == 'verified' %}selected{% endif %}>Verified</option>
+                  <option value="pending" {% if verif_status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                  <option value="locked" {% if verif_status_filter == 'locked' %}selected{% endif %}>Locked</option>
+                </select>
+              </form>
             </div>
           </div>
           <div class="table-responsive">
@@ -1348,12 +1360,12 @@
                   <th>Resident</th>
                   <th>Barangay &amp; Address</th>
                   <th>ID Type</th>
-                  <th>Verified At</th>
+                  <th>Last Updated</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {% for vr in verified_verifications %}
+                {% for vr in resident_status_list %}
                   <tr>
                     <td>
                       <div class="d-flex align-items-center gap-2">
@@ -1366,13 +1378,21 @@
                         </div>
                       </div>
                     </td>
-                    <td class="small">{{ vr.address }}, Brgy. {{ vr.barangay }} {{ vr.zip_code }}</td>
-                    <td class="small">{{ vr.id_type }}</td>
-                    <td class="small text-muted">{{ vr.verified_at }}</td>
-                    <td><span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"><i class="bi bi-patch-check-fill me-1"></i>Verified</span></td>
+                    <td class="small">{{ vr.address or '-' }}{% if vr.barangay %}, Brgy. {{ vr.barangay }}{% endif %} {{ vr.zip_code or '' }}</td>
+                    <td class="small">{{ vr.id_type or '-' }}</td>
+                    <td class="small text-muted">{{ vr.status_timestamp or '-' }}</td>
+                    <td>
+                      {% if vr.display_status == 'verified' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                      {% elif vr.display_status == 'pending' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-2.5 py-1"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2.5 py-1"><i class="bi bi-lock-fill me-1"></i>Locked</span>
+                      {% endif %}
+                    </td>
                   </tr>
                 {% else %}
-                  <tr><td colspan="5" class="text-center text-muted py-4">No verified residents in this barangay yet.</td></tr>
+                  <tr><td colspan="5" class="text-center text-muted py-4">No residents found for the selected status and period.</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -2433,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function() {
     { id: 'staffClaimsTable', empty: 'No reward claims yet.', placeholder: 'Search', noSortLast: true },
     { id: 'staffResidentsTable', empty: 'No residents registered yet.', placeholder: 'Search residents...', noSortLast: true },
     { id: 'pendingVerifTable', empty: 'No pending verifications.', placeholder: 'Search pending residents...', noSortLast: true },
-    { id: 'recentlyVerifiedTable', empty: 'No verified residents found.', placeholder: 'Search verified residents...', noSortLast: false }
+    { id: 'recentlyVerifiedTable', empty: 'No residents found.', placeholder: 'Search residents status...', noSortLast: false }
   ];
   const staffToolbarMap = {
     staffHistoryTable: 'staffHistoryToolbarBtns',

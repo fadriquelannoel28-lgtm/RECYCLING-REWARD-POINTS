@@ -262,12 +262,12 @@
                   <div class="col-12 col-sm-6">
                     <div class="messenger-field-group" id="vProvinceGroup">
                       <label class="form-label small fw-semibold" for="vProvince">Province <span class="text-danger">*</span></label>
-                      <select class="form-select form-select-lg fs-6 bg-light" id="vProvince" name="province" required>
+                      <select class="form-select form-select-lg fs-6" id="vProvince" name="province" required>
                         <option value="Batangas" selected>Batangas</option>
                       </select>
                       <div class="messenger-error-msg" style="display: none;">
                         <i class="bi bi-exclamation-circle"></i>
-                        <span class="msg-text">Only Batangas is accepted.</span>
+                        <span class="msg-text">Please select your province.</span>
                       </div>
                     </div>
                   </div>
@@ -277,25 +277,24 @@
                   <div class="col-12 col-sm-6">
                     <div class="messenger-field-group" id="vCityGroup">
                       <label class="form-label small fw-semibold" for="vCity">City / Municipality <span class="text-danger">*</span></label>
-                      <select class="form-select form-select-lg fs-6 bg-light" id="vCity" name="city" required>
+                      <select class="form-select form-select-lg fs-6" id="vCity" name="city" required>
                         <option value="Lipa City" selected>Lipa City</option>
                       </select>
                       <div class="messenger-error-msg" style="display: none;">
                         <i class="bi bi-exclamation-circle"></i>
-                        <span class="msg-text">Only Lipa City is accepted.</span>
+                        <span class="msg-text">Please select your city or municipality.</span>
                       </div>
                     </div>
                   </div>
                   <div class="col-12 col-sm-6">
                     <div class="messenger-field-group" id="vBarangayGroup">
                       <label class="form-label small fw-semibold" for="vBarangay">Barangay <span class="text-danger">*</span></label>
-                      <select class="form-select form-select-lg fs-6 bg-light" id="vBarangay" name="barangay" required>
+                      <select class="form-select form-select-lg fs-6" id="vBarangay" name="barangay" required>
                         <option value="Pinagkawitan" selected>Pinagkawitan</option>
                       </select>
-                      <div class="form-text small text-success"><i class="bi bi-geo-alt-fill me-1"></i>Restricted to Barangay Pinagkawitan, Lipa City residents only.</div>
                       <div class="messenger-error-msg" style="display: none;">
                         <i class="bi bi-exclamation-circle"></i>
-                        <span class="msg-text">Only Barangay Pinagkawitan is accepted.</span>
+                        <span class="msg-text">Please select your barangay.</span>
                       </div>
                     </div>
                   </div>
@@ -1412,51 +1411,154 @@
       selectEl.disabled = disabled;
     }
 
-    const stationLocations = {{ station_locations|tojson }};
+    const PSGC_API = 'https://psgc.gitlab.io/api';
+    const provCodeMap = {};
+    const cityCodeMap = {};
 
-    function populateStationBarangays(cityName, preferredBrgy) {
-      const list = stationLocations[cityName] || [];
-      brgySelect.innerHTML = '';
-      list.forEach(b => {
-        const opt = document.createElement('option');
-        opt.value = b;
-        opt.textContent = b;
-        brgySelect.appendChild(opt);
-      });
-      if (preferredBrgy && list.some(b => b.toLowerCase() === preferredBrgy.toLowerCase())) {
-        const hit = list.find(b => b.toLowerCase() === preferredBrgy.toLowerCase());
-        brgySelect.value = hit;
-      } else if (list.length > 0) {
-        brgySelect.value = list[0];
-      }
-      brgySelect.disabled = false;
+    function normalizeCityLabel(name) {
+      if (!name) return '';
+      if (name.toLowerCase() === 'city of lipa') return 'Lipa City';
+      return name;
     }
 
-    function applyLocationFallback() {
-      provSelect.innerHTML = '<option value="Batangas" selected>Batangas</option>';
-      provSelect.value = 'Batangas';
-      provSelect.disabled = false;
+    async function loadPsgcBarangays(cityCode, preferredBrgy) {
+      if (!cityCode) return;
+      setSelectPlaceholder(brgySelect, 'Loading barangays...', true);
+      try {
+        const res = await fetch(PSGC_API + '/cities-municipalities/' + cityCode + '/barangays/');
+        if (!res.ok) throw new Error('brgy');
+        const data = await res.json();
+        data.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        brgySelect.innerHTML = '';
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = 'Select Barangay';
+        ph.disabled = true;
+        brgySelect.appendChild(ph);
+        let matched = '';
+        data.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.name;
+          opt.textContent = item.name;
+          brgySelect.appendChild(opt);
+          if (preferredBrgy && item.name.toLowerCase() === preferredBrgy.toLowerCase()) {
+            matched = item.name;
+          }
+        });
+        brgySelect.disabled = false;
+        if (matched) {
+          brgySelect.value = matched;
+        } else if (preferredBrgy) {
+          ph.selected = true;
+        } else {
+          ph.selected = true;
+        }
+      } catch (err) {
+        brgySelect.innerHTML = '<option value="' + (preferredBrgy || 'Pinagkawitan') + '" selected>' + (preferredBrgy || 'Pinagkawitan') + '</option>';
+        brgySelect.disabled = false;
+      }
+    }
 
-      const cities = Object.keys(stationLocations);
-      citySelect.innerHTML = '';
-      cities.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        citySelect.appendChild(opt);
-      });
-      const defaultCity = (savedCity && cities.includes(savedCity)) ? savedCity : (cities.includes('Lipa City') ? 'Lipa City' : (cities[0] || 'Lipa City'));
-      citySelect.value = defaultCity;
-      citySelect.disabled = false;
-      populateStationBarangays(defaultCity, savedBarangay);
+    async function loadPsgcCities(provCode, preferredCity, preferredBrgy) {
+      if (!provCode) return;
+      setSelectPlaceholder(citySelect, 'Loading cities...', true);
+      setSelectPlaceholder(brgySelect, 'Select city first...', true);
+      try {
+        const res = await fetch(PSGC_API + '/provinces/' + provCode + '/cities-municipalities/');
+        if (!res.ok) throw new Error('city');
+        const data = await res.json();
+        data.sort((a, b) => normalizeCityLabel(a.name).localeCompare(normalizeCityLabel(b.name)));
+        citySelect.innerHTML = '';
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = 'Select City / Municipality';
+        ph.disabled = true;
+        citySelect.appendChild(ph);
+        let matchedVal = '';
+        let matchedCode = '';
+        data.forEach(item => {
+          const label = normalizeCityLabel(item.name);
+          cityCodeMap[label] = item.code;
+          const opt = document.createElement('option');
+          opt.value = label;
+          opt.textContent = label;
+          citySelect.appendChild(opt);
+          if (preferredCity && label.toLowerCase() === normalizeCityLabel(preferredCity).toLowerCase()) {
+            matchedVal = label;
+            matchedCode = item.code;
+          }
+        });
+        citySelect.disabled = false;
+        if (matchedVal) {
+          citySelect.value = matchedVal;
+          await loadPsgcBarangays(matchedCode, preferredBrgy);
+        } else {
+          ph.selected = true;
+        }
+      } catch (err) {
+        citySelect.innerHTML = '<option value="' + (preferredCity || 'Lipa City') + '" selected>' + (preferredCity || 'Lipa City') + '</option>';
+        citySelect.disabled = false;
+        brgySelect.innerHTML = '<option value="' + (preferredBrgy || 'Pinagkawitan') + '" selected>' + (preferredBrgy || 'Pinagkawitan') + '</option>';
+        brgySelect.disabled = false;
+      }
+    }
 
+    async function applyLocationFallback() {
+      const targetProv = savedProvince || 'Batangas';
+      const targetCity = savedCity || 'Lipa City';
+      const targetBrgy = savedBarangay || (targetCity.toLowerCase() === 'lipa city' ? 'Pinagkawitan' : '');
+      try {
+        const res = await fetch(PSGC_API + '/provinces/');
+        if (!res.ok) throw new Error('prov');
+        const data = await res.json();
+        data.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        provSelect.innerHTML = '';
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = 'Select Province';
+        ph.disabled = true;
+        provSelect.appendChild(ph);
+        let matchedProv = '';
+        let matchedProvCode = '';
+        data.forEach(item => {
+          provCodeMap[item.name] = item.code;
+          const opt = document.createElement('option');
+          opt.value = item.name;
+          opt.textContent = item.name;
+          provSelect.appendChild(opt);
+          if (item.name.toLowerCase() === targetProv.toLowerCase()) {
+            matchedProv = item.name;
+            matchedProvCode = item.code;
+          }
+        });
+        provSelect.disabled = false;
+        if (matchedProv) {
+          provSelect.value = matchedProv;
+          await loadPsgcCities(matchedProvCode, targetCity, targetBrgy);
+        } else {
+          ph.selected = true;
+        }
+      } catch (err) {
+        provSelect.innerHTML = '<option value="' + targetProv + '" selected>' + targetProv + '</option>';
+        citySelect.innerHTML = '<option value="' + targetCity + '" selected>' + targetCity + '</option>';
+        brgySelect.innerHTML = '<option value="' + (targetBrgy || 'Pinagkawitan') + '" selected>' + (targetBrgy || 'Pinagkawitan') + '</option>';
+        provSelect.disabled = false;
+        citySelect.disabled = false;
+        brgySelect.disabled = false;
+      }
       if (zipInput && !zipInput.value) {
         zipInput.value = '4217';
       }
     }
 
+    provSelect.addEventListener('change', function() {
+      const code = provCodeMap[this.value];
+      if (code) loadPsgcCities(code, '', '');
+    });
+
     citySelect.addEventListener('change', function() {
-      populateStationBarangays(this.value, '');
+      const code = cityCodeMap[this.value];
+      if (code) loadPsgcBarangays(code, '');
     });
 
     applyLocationFallback();

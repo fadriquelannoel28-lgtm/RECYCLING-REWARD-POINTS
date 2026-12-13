@@ -982,8 +982,6 @@ def register_routes(app):
             if city.lower() == 'city of lipa':
                 city = 'Lipa City'
             barangay = request.form.get('barangay', '').strip()
-            if (city.lower(), barangay.lower()) not in allowed_pairs:
-                error = f'Resident verification is currently limited to active collection stations: {", ".join(f"Brgy. {b}, {c}" for c, bs in station_locations.items() for b in bs)}.'
             address = request.form.get('address', '').strip()
             zip_code = request.form.get('zip_code', '').strip()
             id_type = request.form.get('id_type', '').strip()
@@ -2206,17 +2204,36 @@ def register_routes(app):
 
         pending_verifications = []
         verified_verifications = []
+        resident_status_all = []
         for r in residents_list:
             v_status = (r.get('verification_status') or 'unverified').lower()
+            acct_status = (r.get('status') or 'active').lower()
+            r_copy = dict(r)
             if v_status == 'pending':
                 dup_match = find_duplicate_verified_face(cur, r.get('face_descriptor'), r['id'])
                 r['duplicate_face_match'] = dup_match['full_name'] if dup_match else None
                 r['has_face_scan'] = bool((r.get('face_descriptor') or '').strip())
                 pending_verifications.append(r)
-            elif v_status == 'verified' and int(r.get('is_verified') or 0) == 1:
+                r_copy['display_status'] = 'pending'
+                r_copy['status_rank'] = 1
+            elif v_status == 'verified' and int(r.get('is_verified') or 0) == 1 and acct_status == 'active':
                 verified_verifications.append(r)
+                r_copy['display_status'] = 'verified'
+                r_copy['status_rank'] = 0
+            else:
+                r_copy['display_status'] = 'locked'
+                r_copy['status_rank'] = 2
+            r_copy['status_timestamp'] = str(r.get('verified_at') or r.get('created_at') or '')
+            resident_status_all.append(r_copy)
+
+        resident_status_all.sort(key=lambda x: (x['status_rank'], x['status_timestamp']), reverse=False)
+        resident_status_all.sort(key=lambda x: x['status_rank'])
 
         conn.close()
+
+        verif_status_filter = (request.args.get('verif_status') or 'verified').strip().lower()
+        if verif_status_filter not in ('all', 'verified', 'pending', 'locked'):
+            verif_status_filter = 'verified'
 
         staff_period = (request.args.get('period') or 'all').strip().lower()
         if staff_period not in ('all', 'daily', 'monthly', 'yearly'):
@@ -2226,6 +2243,9 @@ def register_routes(app):
         today_date = now_s.strftime('%Y-%m-%d')
         today_month = now_s.strftime('%Y-%m')
         today_year = now_s.strftime('%Y')
+        resident_status_list = resident_status_all
+        if tab == 'verifications' and verif_status_filter != 'all':
+            resident_status_list = [r for r in resident_status_list if r['display_status'] == verif_status_filter]
         if tab in ('history', 'claims', 'residents', 'verifications') and staff_period != 'all':
             if staff_period == 'daily':
                 if len(staff_period_val) < 10 or staff_period_val[:10] > today_date:
@@ -2247,6 +2267,7 @@ def register_routes(app):
                 residents_list = [r for r in residents_list if str(r.get('created_at', '')).startswith(spref)]
             elif tab == 'verifications':
                 verified_verifications = [v for v in verified_verifications if str(v.get('verified_at') or v.get('created_at') or '').startswith(spref)]
+                resident_status_list = [v for v in resident_status_list if str(v.get('status_timestamp') or '').startswith(spref)]
 
         return render_template(
             'staff.html',
@@ -2264,6 +2285,8 @@ def register_routes(app):
             staff_svg=staff_svg,
             pending_verifications=pending_verifications,
             verified_verifications=verified_verifications,
+            resident_status_list=resident_status_list,
+            verif_status_filter=verif_status_filter,
             pending_verifications_count=len(pending_verifications),
             staff_barangays=staff_barangays,
             staff_period=staff_period,
