@@ -2,6 +2,7 @@ import os
 import json
 import sqlite3
 import shutil
+import threading
 from datetime import datetime
 from flask import session
 from werkzeug.security import generate_password_hash
@@ -12,51 +13,87 @@ class PaymentRequired(HTTPException):
     description = 'Looks like you got to another page, or no connection.'
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_SYNC_LOCK = threading.Lock()
+_SYNC_PENDING = False
 
 if os.environ.get('VERCEL'):
     DB_PATH = '/tmp/ecocoins.db'
     JSON_PATH = '/tmp/ecocoins_data.json'
     SEED_DB = os.path.join(BASE_DIR, 'database', 'ecocoins.db')
-    SEED_JSON = os.path.join(BASE_DIR, 'data', 'ecocoins_data.json')
     if not os.path.exists(DB_PATH) and os.path.exists(SEED_DB):
         shutil.copy2(SEED_DB, DB_PATH)
-    if not os.path.exists(JSON_PATH) and os.path.exists(SEED_JSON):
-        shutil.copy2(SEED_JSON, JSON_PATH)
 else:
     DB_PATH = os.path.join(BASE_DIR, 'database', 'ecocoins.db')
     JSON_PATH = os.path.join(BASE_DIR, 'data', 'ecocoins_data.json')
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute('PRAGMA busy_timeout = 15000')
+    conn.execute('PRAGMA synchronous = NORMAL')
+    conn.execute('PRAGMA temp_store = MEMORY')
+    conn.execute('PRAGMA cache_size = -16000')
     return conn
 
-def sync_to_json():
-    conn = get_db()
-    cur = conn.cursor()
-    users = [dict(r) for r in cur.execute("SELECT * FROM users").fetchall()]
-    materials = [dict(r) for r in cur.execute("SELECT * FROM materials").fetchall()]
-    txs = [dict(r) for r in cur.execute("SELECT * FROM transactions").fetchall()]
-    rewards = [dict(r) for r in cur.execute("SELECT * FROM rewards").fetchall()]
-    redemptions = [dict(r) for r in cur.execute("SELECT * FROM redemptions").fetchall()]
-    stations = []
-    try:
-        stations = [dict(r) for r in cur.execute("SELECT * FROM stations").fetchall()]
-    except Exception:
-        pass
-    conn.close()
+def _write_json_snapshot():
+    global _SYNC_PENDING
+    with _SYNC_LOCK:
+        _SYNC_PENDING = False
+        conn = None
+        try:
+            conn = get_db()
+            cur = conn.cursor()
+            users = []
+            for r in cur.execute("SELECT * FROM users").fetchall():
+                u = dict(r)
+                for img_col in ('id_image', 'id_back_image', 'profile_image', 'face_image'):
+                    val = u.get(img_col)
+                    if isinstance(val, str) and val.startswith('data:image') and len(val) > 512:
+                        u[img_col] = '[inline-image]'
+                users.append(u)
+            materials = [dict(r) for r in cur.execute("SELECT * FROM materials").fetchall()]
+            txs = [dict(r) for r in cur.execute("SELECT * FROM transactions").fetchall()]
+            rewards = [dict(r) for r in cur.execute("SELECT * FROM rewards").fetchall()]
+            redemptions = [dict(r) for r in cur.execute("SELECT * FROM redemptions").fetchall()]
+            stations = []
+            try:
+                stations = [dict(r) for r in cur.execute("SELECT * FROM stations").fetchall()]
+            except Exception:
+                pass
+            payload = {
+                "users": users,
+                "materials": materials,
+                "transactions": txs,
+                "rewards": rewards,
+                "redemptions": redemptions,
+                "stations": stations
+            }
+            os.makedirs(os.path.dirname(JSON_PATH), exist_ok=True)
+            tmp_path = JSON_PATH + '.tmp'
+            with open(tmp_path, 'w', encoding='utf-8') as f:
+                json.dump(payload, f, separators=(',', ':'))
+            os.replace(tmp_path, JSON_PATH)
+        except Exception:
+            pass
+        finally:
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
-    payload = {
-        "users": users,
-        "materials": materials,
-        "transactions": txs,
-        "rewards": rewards,
-        "redemptions": redemptions,
-        "stations": stations
-    }
-    os.makedirs(os.path.dirname(JSON_PATH), exist_ok=True)
-    with open(JSON_PATH, 'w', encoding='utf-8') as f:
-        json.dump(payload, f, indent=2)
+def sync_to_json(blocking=False):
+    if os.environ.get('VERCEL'):
+        return
+    if blocking:
+        _write_json_snapshot()
+        return
+    global _SYNC_PENDING
+    if _SYNC_PENDING:
+        return
+    _SYNC_PENDING = True
+    t = threading.Thread(target=_write_json_snapshot, daemon=True)
+    t.start()
 
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
@@ -195,6 +232,17 @@ def init_db():
         created_at TEXT
     )''')
 
+    cur.execute('''CREATE TABLE IF NOT EXISTS audit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at TEXT NOT NULL,
+        action_type TEXT NOT NULL,
+        status TEXT NOT NULL,
+        reference TEXT,
+        subject TEXT,
+        details TEXT,
+        actor TEXT
+    )''')
+
     conn.commit()
 
     try:
@@ -211,13 +259,8 @@ def init_db():
     user_count = cur.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     if user_count == 0:
         default_users = [
-            ("Admin Officer", "admin@ecocoins.ph", generate_password_hash("admin123"), "admin", "ECO-ADM-0001", 0, "active", "2026-10-01 08:00:00"),
-            ("Barangay Staff", "staff@ecocoins.ph", generate_password_hash("staff123"), "staff", "ECO-STF-0001", 0, "active", "2026-10-02 08:00:00"),
-            ("User", "user@example.com", generate_password_hash("user123"), "resident", "ECO-RES-88219", 1250, "active", "2026-10-10 09:30:00"),
-            ("Annie Flores", "annie@example.com", generate_password_hash("user123"), "resident", "ECO-RES-10492", 840, "active", "2026-10-12 11:20:00"),
-            ("Theresa Ramos", "theresa@example.com", generate_password_hash("user123"), "resident", "ECO-RES-29381", 960, "active", "2026-10-14 14:15:00"),
-            ("Cathrine Santos", "cathrine@example.com", generate_password_hash("user123"), "resident", "ECO-RES-50123", 1100, "active", "2026-10-15 16:40:00"),
-            ("Noel Batumbakal", "noel@example.com", generate_password_hash("user123"), "resident", "ECO-RES-77401", 620, "active", "2026-10-16 10:10:00")
+            ("Admin Officer", "admin@ecocoins.ph", generate_password_hash("Admin123!"), "admin", "ECO-ADM-0001", 0, "active", "2026-10-01 08:00:00"),
+            ("Barangay Staff", "staff@ecocoins.ph", generate_password_hash("Staff123!"), "staff", "ECO-STF-0001", 0, "active", "2026-10-02 08:00:00")
         ]
         cur.executemany("INSERT INTO users (full_name, email, password, role, qr_code, points, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", default_users)
 
@@ -228,20 +271,6 @@ def init_db():
             ("Cardboard / Paper", "Paper", 4, "kg", "active")
         ]
         cur.executemany("INSERT INTO materials (name, category, points_per_unit, unit, status) VALUES (?, ?, ?, ?, ?)", default_materials)
-
-        default_txs = [
-            (3, 1, "Plastic Bottle", 2, 10, "REC-20261022-01", "2026-10-22 10:24:00"),
-            (3, 2, "Can", 1, 8, "REC-20261021-02", "2026-10-21 16:32:00"),
-            (3, 1, "Plastic Bottle", 2, 10, "REC-20261019-03", "2026-10-19 11:20:00"),
-            (3, 2, "Can", 3, 24, "REC-20261018-04", "2026-10-18 15:15:00"),
-            (3, 1, "Plastic Bottle", 1, 5, "REC-20261016-05", "2026-10-16 09:40:00"),
-            (4, 1, "Plastic Bottle", 2, 10, "REC-20261022-06", "2026-10-22 10:24:00"),
-            (5, 2, "Can", 3, 24, "REC-20261022-07", "2026-10-22 10:11:00"),
-            (6, 1, "Plastic Bottle", 4, 20, "REC-20261022-08", "2026-10-22 09:52:00"),
-            (7, 2, "Can", 1, 8, "REC-20261022-09", "2026-10-22 09:30:00")
-        ]
-        cur.executemany("INSERT INTO transactions (user_id, material_id, material_name, quantity, points_earned, receipt_no, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", default_txs)
-
         conn.commit()
     else:
         staff_exists = cur.execute("SELECT id FROM users WHERE email = 'staff@ecocoins.ph'").fetchone()
@@ -271,6 +300,23 @@ def init_db():
         cur.executemany("INSERT INTO rewards (title, category, points_required, stock, partner_name, status) VALUES (?, ?, ?, ?, ?, ?)", local_rewards)
         conn.commit()
 
+    try:
+        cur.execute("PRAGMA journal_mode = WAL")
+    except Exception:
+        pass
+    for idx_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_tx_user_created ON transactions(user_id, created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_tx_created ON transactions(created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_redemptions_user_created ON redemptions(user_id, created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_redemptions_status ON redemptions(status)",
+        "CREATE INDEX IF NOT EXISTS idx_users_role_verif ON users(role, verification_status)",
+        "CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at)"
+    ):
+        try:
+            cur.execute(idx_sql)
+        except Exception:
+            pass
+    conn.commit()
     conn.close()
     sync_to_json()
 

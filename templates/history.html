@@ -21,23 +21,35 @@
         </div>
 
         <div class="card rounded-1 shadow-sm p-4 bg-white gap-2 mb-3">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div class="d-flex flex-wrap gap-2 filter-container" data-target="#historyTable">
-              <button type="button" class="btn btn-sm btn-success filter-btn active" data-filter="all">All</button>
-              <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="plastic">Plastic Bottle</button>
-              <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="can">Can</button>
-              <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="others">Others</button>
-            </div>
-            <div class="input-group input-group-sm" style="max-width: 280px;">
-              <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-                <i class="bi bi-search text-muted"></i>
-              </span>
-              <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search receipt, material..." data-target="#historyTable">
-            </div>
+          <div class="eco-toolbar-3col mb-3">
+            <div id="historySearchSlot"></div>
+            <form action="{{ url_for('history') }}" method="GET" class="m-0">
+              <input type="hidden" name="period" value="{{ hist_period }}">
+              <input type="hidden" name="period_val" value="{{ hist_period_val }}">
+              <select name="material" class="form-select eco-filter-select" onchange="this.form.submit()" aria-label="Filter by material">
+                <option value="all" {% if selected_material|lower == 'all' or not selected_material %}selected{% endif %}>All Materials</option>
+                {% for m in active_materials %}
+                  <option value="{{ m.name }}" {% if selected_material|lower == m.name|lower %}selected{% endif %}>{{ m.name }}</option>
+                {% endfor %}
+              </select>
+            </form>
+            <form action="{{ url_for('history') }}" method="GET" class="m-0 js-history-period-form">
+              <input type="hidden" name="material" value="{{ selected_material }}">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text text-success"><i class="bi bi-calendar3"></i></span>
+                <select name="period" class="form-select fw-semibold js-period-mode">
+                  <option value="all" {% if hist_period == 'all' %}selected{% endif %}>All Time</option>
+                  <option value="daily" {% if hist_period == 'daily' %}selected{% endif %}>By Date</option>
+                  <option value="monthly" {% if hist_period == 'monthly' %}selected{% endif %}>By Month</option>
+                  <option value="yearly" {% if hist_period == 'yearly' %}selected{% endif %}>By Year</option>
+                </select>
+                <input type="{{ 'date' if hist_period == 'daily' else ('month' if hist_period == 'monthly' else ('number' if hist_period == 'yearly' else 'text')) }}" name="period_val" value="{{ hist_period_val }}" class="form-control js-period-val {% if hist_period == 'all' %}d-none{% endif %}" placeholder="YYYY" min="2020" max="{{ today_date if hist_period == 'daily' else (today_month if hist_period == 'monthly' else today_year) }}">
+              </div>
+            </form>
           </div>
 
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="historyTable" data-paginate="true" data-page-size="15">
+            <table class="table table-hover align-middle mb-0" id="historyTable">
               <thead class="table-light">
                 <tr>
                   <th>Receipt #</th>
@@ -103,26 +115,77 @@
               </tbody>
             </table>
           </div>
-
-          {% if user_transactions %}
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top pagination-container" data-target="#historyTable">
-              <div class="text-muted small pagination-info">
-                Showing 1 to {{ 15 if user_transactions|length > 15 else user_transactions|length }} of {{ user_transactions|length }} entries
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-prev" disabled>
-                  <i class="bi bi-arrow-left me-1"></i> Prev
-                </button>
-                <span class="small fw-semibold text-muted px-2 pagination-page-indicator">Page 1 of 1</span>
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-next" {% if user_transactions|length <= 15 %}disabled{% endif %}>
-                  Next <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
-            </div>
-          {% endif %}
         </div>
       </div>
     </div>
   </div>
 </main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const el = document.getElementById('historyTable');
+  const slot = document.getElementById('historySearchSlot');
+  if (typeof DataTable !== 'undefined' && el && !el.querySelector('tbody td[colspan]')) {
+    el.classList.add('display', 'stripe', 'hover');
+    new DataTable('#historyTable', {
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      language: {
+        searchPlaceholder: 'Search receipt',
+        emptyTable: 'No recycling records found.'
+      }
+    });
+    const wrapper = el.closest('.dt-container');
+    const row = wrapper ? wrapper.querySelector('.dt-layout-row:first-child') : null;
+    const search = row ? row.querySelector('.dt-search') : null;
+    const length = row ? row.querySelector('.dt-length') : null;
+    if (search && length && slot) {
+      const pill = document.createElement('div');
+      pill.className = 'eco-dt-pill';
+      pill.appendChild(search);
+      pill.appendChild(length);
+      slot.appendChild(pill);
+      if (row) row.classList.add('d-none');
+    }
+  } else if (slot && !slot.querySelector('.eco-dt-pill')) {
+    slot.innerHTML = '<div class="eco-dt-pill"><div class="dt-search"><input type="search" class="dt-input" placeholder="Search receipt" disabled></div><div class="dt-length"><select class="dt-input" disabled><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div></div>';
+  }
+  document.querySelectorAll('.js-history-period-form').forEach(function(formEl) {
+    const modeEl = formEl.querySelector('.js-period-mode');
+    const valEl = formEl.querySelector('.js-period-val');
+    if (!modeEl || !valEl) return;
+    modeEl.addEventListener('change', function() {
+      const m = this.value;
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      if (m === 'all') {
+        valEl.classList.add('d-none');
+        valEl.value = '';
+        valEl.removeAttribute('max');
+      } else if (m === 'daily') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'date';
+        valEl.max = yyyy + '-' + mm + '-' + dd;
+        valEl.value = yyyy + '-' + mm + '-' + dd;
+      } else if (m === 'monthly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'month';
+        valEl.max = yyyy + '-' + mm;
+        valEl.value = yyyy + '-' + mm;
+      } else if (m === 'yearly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'number';
+        valEl.max = yyyy;
+        valEl.value = yyyy;
+      }
+      formEl.submit();
+    });
+    valEl.addEventListener('change', function() {
+      if (this.max && this.value && this.value > this.max) this.value = this.max;
+      if (this.value) formEl.submit();
+    });
+  });
+});
+</script>
 {% endblock %}

@@ -78,75 +78,241 @@
     .crud-dropdown-btn::after {
       display: none !important;
     }
+    .dt-container .dt-length,
+    .dt-container .dt-search,
+    .dt-container .dt-info,
+    .dt-container .dt-paging {
+      font-size: 0.875rem;
+      color: #212529;
+    }
     .dt-container .dt-layout-row {
-      margin: 0 0 1rem 0 !important;
+      display: flex !important;
+      justify-content: space-between !important;
       align-items: center !important;
-      gap: 0.75rem;
+      flex-wrap: wrap !important;
+      gap: 0.75rem !important;
+      margin-bottom: 0.75rem !important;
     }
     .dt-container .dt-layout-row:last-child {
-      margin: 1rem 0 0 0 !important;
+      margin-top: 0.75rem !important;
+      margin-bottom: 0 !important;
     }
-    .dt-container .dt-length {
+    .dt-container .dt-layout-start {
+      margin-right: auto !important;
+    }
+    .dt-container .dt-layout-end {
+      margin-left: auto !important;
+    }
+    .eco-dt-pill {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 0.5rem !important;
-      font-size: 0.85rem;
-      color: #64748b;
-    }
-    .dt-container .dt-length label {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 0.5rem !important;
-      margin: 0 !important;
-      font-weight: 500;
-    }
-    .dt-container .dt-length select.dt-input {
-      border-radius: 0.375rem !important;
       border: 1px solid #cbd5e1 !important;
-      padding: 0.35rem 1.75rem 0.35rem 0.85rem !important;
-      font-size: 0.85rem !important;
+      border-radius: 9999px !important;
       background-color: #ffffff !important;
-      color: #1e293b !important;
-      margin-right: 0.35rem !important;
-      cursor: pointer;
-      outline: none;
+      height: 36px !important;
+      overflow: hidden !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
     }
-    .dt-container .dt-search {
+    .eco-dt-pill:focus-within {
+      border-color: #198754 !important;
+      box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14) !important;
+    }
+    .dt-container .eco-dt-pill .dt-search input.dt-input {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      height: 34px !important;
+      width: 190px !important;
+      padding: 0.3rem 0.6rem 0.3rem 2.1rem !important;
+      background-color: transparent !important;
+    }
+    .dt-container .eco-dt-pill .dt-search input.dt-input:focus {
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .dt-container .eco-dt-pill .dt-length {
+      border-left: 1px solid #cbd5e1 !important;
+      padding-left: 0.25rem !important;
+      padding-right: 0.35rem !important;
+      height: 22px !important;
       display: inline-flex !important;
       align-items: center !important;
+    }
+    .dt-container .eco-dt-pill .dt-length select.dt-input {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      background-color: transparent !important;
+      padding: 2px 6px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      height: auto !important;
+    }
+    .dt-container .dt-search label {
+      font-size: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      margin: 0 !important;
     }
     .dt-container .dt-search input.dt-input {
-      border-radius: 0.375rem !important;
       border: 1px solid #cbd5e1 !important;
-      padding: 0.42rem 0.85rem !important;
-      min-width: 240px;
+      border-radius: 9999px !important;
+      padding: 0.38rem 0.95rem 0.38rem 2.2rem !important;
+      height: 36px !important;
+      width: 220px !important;
+      max-width: 100% !important;
       font-size: 0.85rem !important;
       background-color: #ffffff !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: 0.8rem center !important;
+      background-size: 14px 14px !important;
       color: #1e293b !important;
       margin-left: 0 !important;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
     }
-    .dt-container .dt-length select.dt-input:focus,
     .dt-container .dt-search input.dt-input:focus {
       border-color: #198754 !important;
       box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14) !important;
       outline: none !important;
     }
-    .dt-container .dt-info {
-      font-size: 0.82rem;
-      color: #64748b;
+    .dt-container .dt-length label {
+      font-size: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      margin: 0 !important;
     }
-    .dt-container .dt-paging .dt-paging-button {
-      border-radius: 0.375rem !important;
-      font-size: 0.82rem !important;
-      padding: 0.3rem 0.75rem !important;
-      margin: 0 2px !important;
+    .dt-container .dt-length select.dt-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 0.85rem !important;
+      background-color: #ffffff;
+      color: inherit;
     }
-    .dt-container .dt-paging .dt-paging-button.current,
-    .dt-container .dt-paging .dt-paging-button.current:hover {
-      background: var(--eco-forest) !important;
-      border-color: var(--eco-forest) !important;
-      color: #ffffff !important;
+    .js-period-filter-form .input-group-text,
+    .js-period-filter-form .form-select,
+    .js-period-filter-form .form-control {
+      height: 33px !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      font-size: 0.875rem !important;
+      line-height: 1.4 !important;
+      border-color: #aaa !important;
+    }
+    .js-period-filter-form .input-group-text {
+      border-radius: 3px 0 0 3px !important;
+    }
+    .js-period-filter-form .js-period-val {
+      border-radius: 0 3px 3px 0 !important;
+    }
+    .js-period-filter-form .js-period-mode {
+      border-radius: 0 3px 3px 0 !important;
+    }
+    .js-period-filter-form .js-period-mode:has(+ .js-period-val:not(.d-none)) {
+      border-radius: 0 !important;
+    }
+    table.dataTable thead th {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.3) !important;
+      font-weight: 700;
+      color: #212529;
+    }
+    table.dataTable.display > tbody > tr:nth-child(odd) > * {
+      box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.023);
+    }
+    table.dataTable.display > tbody > tr:hover > * {
+      box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.045);
+    }
+    table.dataTable.no-footer {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+    }
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    .table-responsive {
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767.98px) {
+      .admin-main-content, main {
+        padding: 0.85rem !important;
+      }
+      .card.p-4 {
+        padding: 1rem !important;
+      }
+      .dt-container .dt-layout-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
+      }
+      .dt-container .dt-layout-start,
+      .dt-container .dt-layout-end {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        justify-content: flex-start !important;
+      }
+      .dt-container .eco-dt-pill {
+        display: flex !important;
+        width: 100% !important;
+      }
+      .dt-container .eco-dt-pill .dt-search {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+      .dt-container .eco-dt-pill .dt-search input.dt-input {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      .dt-container .dt-layout-end > div,
+      .dt-container .dt-layout-end .js-period-filter-form,
+      .dt-container .dt-layout-end .js-period-filter-form .input-group {
+        width: 100% !important;
+      }
+      .dt-container .dt-layout-end .js-period-filter-form .input-group {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+      }
+      .dt-container .dt-layout-end .js-period-filter-form .js-period-mode,
+      .dt-container .dt-layout-end .js-period-filter-form .js-period-val {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+      }
+      .dt-container .dt-layout-row:last-child {
+        align-items: center !important;
+        text-align: center !important;
+      }
+      .dt-container .dt-layout-row:last-child .dt-layout-start,
+      .dt-container .dt-layout-row:last-child .dt-layout-end {
+        justify-content: center !important;
+        text-align: center !important;
+      }
+      .dt-container .dt-paging {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 2px !important;
+      }
+      #auditSectionNav {
+        width: 100% !important;
+        display: flex !important;
+      }
+      #auditSectionNav .js-audit-nav-btn {
+        flex: 1 1 50% !important;
+        text-align: center !important;
+        font-size: 0.78rem !important;
+        padding: 0.42rem 0.5rem !important;
+        white-space: nowrap !important;
+      }
+      .table-responsive table th {
+        white-space: nowrap;
+      }
+      .eco-donut-wrap {
+        margin: 0 auto !important;
+      }
     }
     .crud-dropdown-menu {
       min-width: 220px;
@@ -222,6 +388,99 @@
     .input-group-text {
       padding-top: 0.62rem !important;
       padding-bottom: 0.62rem !important;
+    }
+    .eco-spark-wrap {
+      width: 112px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+    .eco-heatmap-grid {
+      display: grid;
+      grid-template-columns: 78px repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      align-items: center;
+    }
+    .eco-hm-day {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .eco-hm-slot {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .eco-hm-cell {
+      height: 40px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: transform 0.12s ease;
+    }
+    .eco-hm-cell:hover {
+      transform: scale(1.04);
+    }
+    .eco-rank-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e8eef2;
+      overflow: hidden;
+      flex: 1;
+    }
+    .eco-rank-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .eco-donut-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+    }
+    .eco-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .eco-insight-bar {
+      background: #fff8f1;
+      border: 1px solid #fed7aa;
+      border-left: 4px solid var(--eco-accent);
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+    }
+    @media (max-width: 575.98px) {
+      .eco-spark-wrap {
+        width: 84px;
+        height: 46px;
+      }
+      .eco-heatmap-grid {
+        grid-template-columns: 62px repeat(7, minmax(34px, 1fr));
+        gap: 4px;
+      }
+      .eco-hm-cell {
+        height: 34px;
+        font-size: 0.72rem;
+      }
+    }
+    @media (min-width: 992px) {
+      .admin-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        align-self: flex-start;
+      }
     }
     @media (max-width: 991.98px) {
       .admin-sidebar {
@@ -335,7 +594,12 @@
 
           <a href="{{ url_for('admin', tab='monitoring') }}" class="admin-link {% if tab == 'monitoring' %}active{% endif %}">
             <i class="bi bi-clock-history"></i>
-            <span>Recycling Logs</span>
+            <span>Audit Logs</span>
+          </a>
+
+          <a href="{{ url_for('admin', tab='metrics') }}" class="admin-link {% if tab == 'metrics' %}active{% endif %}">
+            <i class="bi bi-bar-chart-steps"></i>
+            <span>Metrics</span>
           </a>
 
           <a href="{{ url_for('admin', tab='reports') }}" class="admin-link {% if tab == 'reports' %}active{% endif %}">
@@ -401,7 +665,7 @@
                 <i class="bi bi-shield-check me-1"></i>Station Network Active
               </span>
             </div>
-            <p class="text-muted mb-0">City and Barangay administration overview for EcoCoins recycling network.</p>
+            <p class="text-muted small mb-0">{{ stats.active_stations_count }} active hubs &middot; {{ stats.verified_residents }} verified residents &middot; {{ stats.total_deposits }} recorded deposits</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ url_for('staff') }}" class="btn btn-outline-success btn-pill d-flex align-items-center gap-2">
@@ -416,91 +680,153 @@
         </div>
 
         <div class="row g-3 mb-4">
-          <div class="col-6 col-xl-3">
-            <div class="card rounded-1 border-0 shadow-sm p-3 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-semibold text-uppercase">Residents</span>
-                <span class="badge text-info p-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
-                  <i class="bi bi-people fs-6"></i>
-                </span>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-1 border-0 shadow-sm p-3 h-100">
+              <div class="text-muted small fw-semibold mb-2">Items Collected</div>
+              <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
+                <div>
+                  <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_items_collected) }}</div>
+                  <div class="small fw-semibold text-success">
+                    <i class="bi bi-recycle me-1"></i>~{{ stats.diverted_kg }} kg diverted
+                  </div>
+                </div>
+                <div class="eco-spark-wrap">
+                  <canvas id="sparkItems"></canvas>
+                </div>
               </div>
-              <h3 class="fw-bold mb-0" style="color: var(--eco-forest);">{{ residents_list|length }}</h3>
-              <span class="text-muted small mt-1 d-block">{{ stats.participation_rate }}% community participation</span>
             </div>
           </div>
 
-          <div class="col-6 col-xl-3">
-            <div class="card rounded-1 border-0 shadow-sm p-3 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-semibold text-uppercase">Recyclables</span>
-                <span class="badge text-success p-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
-                  <i class="bi bi-recycle fs-6"></i>
-                </span>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-1 border-0 shadow-sm p-3 h-100">
+              <div class="text-muted small fw-semibold mb-2">EcoPoints Issued</div>
+              <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
+                <div>
+                  <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_points_issued) }}</div>
+                  <div class="small fw-semibold text-success">
+                    <i class="bi bi-coin me-1"></i>Avg {{ stats.avg_points_per_deposit }} / deposit
+                  </div>
+                </div>
+                <div class="eco-spark-wrap">
+                  <canvas id="sparkPoints"></canvas>
+                </div>
               </div>
-              <h3 class="fw-bold mb-0 text-success">{{ stats.total_items_collected }} <span class="fs-6 text-muted fw-normal">units</span></h3>
-              <span class="text-muted small mt-1 d-block">+{{ stats.today_items }} collected today</span>
             </div>
           </div>
 
-          <div class="col-6 col-xl-3">
-            <div class="card rounded-1 border-0 shadow-sm p-3 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-semibold text-uppercase">EcoPoints Issued</span>
-                <span class="badge text-warning p-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
-                  <i class="bi bi-coin fs-6"></i>
-                </span>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-1 border-0 shadow-sm p-3 h-100">
+              <div class="text-muted small fw-semibold mb-2">Participation Rate</div>
+              <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
+                <div>
+                  <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ stats.participation_rate }}%</div>
+                  <div class="small fw-semibold text-muted">
+                    {{ stats.unique_participants }} active &middot; {{ stats.verified_residents }} verified
+                  </div>
+                </div>
+                <div class="eco-spark-wrap">
+                  <canvas id="sparkDeposits"></canvas>
+                </div>
               </div>
-              <h3 class="fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_points_issued) }}</h3>
-              <span class="text-muted small mt-1 d-block">{{ stats.total_redemptions }} vouchers claimed</span>
             </div>
           </div>
 
-          <div class="col-6 col-xl-3">
-            <div class="card rounded-1 border-0 shadow-sm p-3 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-semibold text-uppercase">Waste Diverted</span>
-                <span class="badge text-success p-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
-                  <i class="bi bi-tree fs-6"></i>
-                </span>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-1 border-0 shadow-sm p-3 h-100">
+              <div class="text-muted small fw-semibold mb-2">Total Deposits</div>
+              <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
+                <div>
+                  <div class="h3 fw-bold mb-1" style="color: var(--eco-accent);">{{ "{:,}".format(stats.total_deposits) }}</div>
+                  <div class="small fw-semibold text-muted">
+                    +{{ stats.today_items }} today &middot; {{ stats.total_redemptions }} claimed
+                  </div>
+                </div>
+                <div class="eco-spark-wrap">
+                  <canvas id="sparkForecast"></canvas>
+                </div>
               </div>
-              <h3 class="fw-bold mb-0 text-success">~{{ stats.diverted_kg }} <span class="fs-6 text-muted fw-normal">kg</span></h3>
-              <span class="text-muted small mt-1 d-block">Barangay environmental offset</span>
             </div>
           </div>
         </div>
 
-        <div class="row g-4 mb-4">
-          <div class="col-lg-7">
-            <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="row g-3 mb-4">
+          <div class="col-lg-8">
+            <div class="card rounded-1 border-0 shadow-sm p-4 h-100">
+              <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity Trend</h5>
-                  <p class="text-muted small mb-0">Daily recyclable volumes and points awarded.</p>
+                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity (Actual)</h5>
+                  <p class="text-muted small mb-0">Recorded daily totals from verified deposits.</p>
                 </div>
-                <span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">
-                  <i class="bi bi-graph-up me-1"></i>Live Trend
-                </span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Trend metric toggle">
+                  <button type="button" class="btn btn-success active" id="trendToggleItems">Items</button>
+                  <button type="button" class="btn btn-outline-success" id="trendTogglePoints">Points</button>
+                </div>
               </div>
-              <div style="height: 250px; position: relative;">
+              <div style="height: 265px; position: relative;">
                 <canvas id="adminDashLineChart"></canvas>
               </div>
             </div>
           </div>
 
-          <div class="col-lg-5">
-            <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
+          <div class="col-lg-4">
+            <div class="card rounded-1 border-0 shadow-sm p-4 h-100">
               <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
                   <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Collected Streams</h5>
-                  <p class="text-muted small mb-0">Material share across all hubs.</p>
+                  <p class="text-muted small mb-0">Share of recyclables by material.</p>
                 </div>
-                <span class="badge text-success px-2 py-1 small">
-                  {{ stats.total_items_collected }} Total Items
-                </span>
               </div>
-              <div style="height: 250px; position: relative;">
-                <canvas id="adminDashPieChart"></canvas>
+              <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap my-auto">
+                <div class="eco-donut-wrap">
+                  <canvas id="adminDashPieChart"></canvas>
+                  <div class="eco-donut-center">
+                    <div class="h4 fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_items_collected) }}</div>
+                    <div class="small text-muted" style="font-size: 0.72rem;">total units</div>
+                  </div>
+                </div>
+                <div class="flex-grow-1" style="min-width: 135px;">
+                  {% for item in stats.material_stream_performance[:5] %}
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 small">
+                      <span class="d-flex align-items-center gap-2 text-truncate">
+                        <span class="rounded-circle flex-shrink-0" style="width: 9px; height: 9px; background-color: {{ item.color }};"></span>
+                        <span class="text-dark fw-medium text-truncate">{{ item.name }}</span>
+                      </span>
+                      <span class="text-muted font-monospace flex-shrink-0">{{ item.qty }} <span class="text-secondary">({{ item.share }}%)</span></span>
+                    </div>
+                  {% else %}
+                    <div class="text-muted small text-center">No materials logged yet.</div>
+                  {% endfor %}
+                </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card rounded-1 border-0 shadow-sm p-3 mb-4">
+          <div class="row g-3 text-center text-md-start align-items-center">
+            <div class="col-6 col-md-2 border-end-md">
+              <div class="text-muted small fw-semibold">Active Staff</div>
+              <div class="fw-bold fs-5" style="color: var(--eco-forest);">{{ stats.active_staff_count }}</div>
+            </div>
+            <div class="col-6 col-md-2 border-end-md">
+              <div class="text-muted small fw-semibold">Active Hubs</div>
+              <div class="fw-bold fs-5" style="color: var(--eco-forest);">{{ stats.active_stations_count }}</div>
+            </div>
+            <div class="col-6 col-md-2 border-end-md">
+              <div class="text-muted small fw-semibold">Pending KYC</div>
+              <div class="fw-bold fs-5 {% if stats.pending_verifications > 0 %}text-warning{% else %}text-success{% endif %}">{{ stats.pending_verifications }}</div>
+            </div>
+            <div class="col-6 col-md-2 border-end-md">
+              <div class="text-muted small fw-semibold">Pending Claims</div>
+              <div class="fw-bold fs-5 {% if stats.pending_vouchers > 0 %}text-warning{% else %}text-success{% endif %}">{{ stats.pending_vouchers }}</div>
+            </div>
+            <div class="col-6 col-md-2 border-end-md">
+              <div class="text-muted small fw-semibold">Out of Stock</div>
+              <div class="fw-bold fs-5 {% if stats.out_of_stock_rewards > 0 %}text-danger{% else %}text-success{% endif %}">{{ stats.out_of_stock_rewards }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="text-muted small fw-semibold">Resident Balance</div>
+              <div class="fw-bold fs-5 text-success">{{ "{:,}".format(stats.total_resident_balance) }} <span class="small fw-normal text-muted">pts</span></div>
             </div>
           </div>
         </div>
@@ -517,7 +843,7 @@
           </div>
 
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0" id="adminDashRecentTable">
               <thead class="table-light small">
                 <tr>
                   <th>Receipt #</th>
@@ -552,6 +878,24 @@
         <div class="mb-3">
           <h3 class="fw-bold mb-1">Registered Residents Management</h3>
           <p class="text-muted mb-0">Edit details or points, and manage registered resident accounts.</p>
+        </div>
+
+        <div class="d-none">
+          <div id="adminResidentsToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
+            <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+              <input type="hidden" name="tab" value="residents">
+              <div class="input-group input-group-sm" style="width: auto;">
+                <span class="input-group-text bg-white border-success text-success rounded-start-2"><i class="bi bi-calendar3"></i></span>
+                <select name="period" class="form-select border-success fw-semibold js-period-mode" style="min-width: 112px;">
+                  <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                  <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                  <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                  <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+                </select>
+                <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" value="{{ report_period_val }}" class="form-control border-success js-period-val {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+              </div>
+            </form>
+          </div>
         </div>
 
         <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
@@ -633,6 +977,19 @@
         </div>
 
         <div id="adminStaffToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
+          <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+            <input type="hidden" name="tab" value="staff">
+            <div class="input-group input-group-sm" style="width: auto;">
+              <span class="input-group-text bg-white border-success text-success rounded-start-2"><i class="bi bi-calendar3"></i></span>
+              <select name="period" class="form-select border-success fw-semibold js-period-mode" style="min-width: 112px;">
+                <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+              </select>
+              <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" value="{{ report_period_val }}" class="form-control border-success js-period-val {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+            </div>
+          </form>
           <button class="btn btn-forest btn-sm d-flex align-items-center gap-2 rounded-2 px-3 py-2" data-bs-toggle="modal" data-bs-target="#assignedStationsModal">
             <i class="bi bi-plus-lg"></i>
             <span>Assigned Station</span>
@@ -653,6 +1010,7 @@
                   <th>Station Hub</th>
                   <th>Staff Code</th>
                   <th>Status</th>
+                  <th>Date Created</th>
                   <th class="text-end">Actions</th>
                 </tr>
               </thead>
@@ -670,6 +1028,7 @@
                         <span class="badge bg-success-subtle text-success border border-success-subtle">Active Operator</span>
                       {% endif %}
                     </td>
+                    <td class="text-muted small">{{ stf.created_at }}</td>
                     <td class="text-end">
                       <div class="dropdown">
                         <button class="btn btn-sm crud-dropdown-btn" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="Actions">
@@ -730,22 +1089,22 @@
           <p class="text-muted mb-0">Accepted recyclable categories and point rates credited to residents.</p>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div class="input-group" style="max-width: 320px;">
-            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-              <i class="bi bi-search text-muted"></i>
-            </span>
-            <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search materials..." data-target="#adminMaterialsTable">
+        <div class="d-none">
+          <div class="d-flex align-items-center gap-2 flex-wrap" id="adminMaterialsToolbarBtns">
+            <a href="{{ url_for('measurement_criteria') }}" target="_blank" class="btn btn-sm btn-outline-success d-flex align-items-center gap-2 btn-pill">
+              <i class="bi bi-table"></i>
+              <span>Measurement Criteria</span>
+            </a>
+            <button class="btn btn-sm btn-forest d-flex align-items-center gap-2 btn-pill" data-bs-toggle="modal" data-bs-target="#materialModal">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add Material</span>
+            </button>
           </div>
-          <button class="btn btn-forest d-flex align-items-center gap-2 btn-pill" data-bs-toggle="modal" data-bs-target="#materialModal">
-            <i class="bi bi-plus-lg"></i>
-            <span>Add Material</span>
-          </button>
         </div>
 
         <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="adminMaterialsTable" data-paginate="true" data-page-size="20">
+            <table class="table table-hover align-middle mb-0" id="adminMaterialsTable">
               <thead class="table-light">
                 <tr>
                   <th>Material Name</th>
@@ -855,22 +1214,18 @@
           <p class="text-muted mb-0">Create, edit, remove, and manage community food staples, goods, and partner rewards.</p>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div class="input-group" style="max-width: 320px;">
-            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-              <i class="bi bi-search text-muted"></i>
-            </span>
-            <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search rewards..." data-target="#adminRewardsTable">
+        <div class="d-none">
+          <div class="d-flex align-items-center gap-2 flex-wrap" id="adminRewardsToolbarBtns">
+            <button class="btn btn-sm btn-forest d-flex align-items-center gap-2 btn-pill" data-bs-toggle="modal" data-bs-target="#rewardModal">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add Community Reward</span>
+            </button>
           </div>
-          <button class="btn btn-forest d-flex align-items-center gap-2 btn-pill" data-bs-toggle="modal" data-bs-target="#rewardModal">
-            <i class="bi bi-plus-lg"></i>
-            <span>Add Community Reward</span>
-          </button>
         </div>
 
         <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="adminRewardsTable" data-paginate="true" data-page-size="20">
+            <table class="table table-hover align-middle mb-0" id="adminRewardsTable">
               <thead class="table-light">
                 <tr>
                   <th>Reward Title</th>
@@ -965,24 +1320,46 @@
         </div>
 
       {% elif tab == 'monitoring' %}
-        <div class="mb-3">
-          <h3 class="fw-bold mb-1">Recycling Logs Audit</h3>
-          <p class="text-muted mb-0">Audit trail of all recyclables recorded across collection units.</p>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div class="input-group" style="max-width: 320px;">
-            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-              <i class="bi bi-search text-muted"></i>
-            </span>
-            <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search recycling logs..." data-target="#adminMonitoringTable">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+          <div>
+            <h3 class="fw-bold mb-1">Audit Logs</h3>
+            <p class="text-muted mb-0">Monitor recycling collection logs and operational handling events.</p>
           </div>
-          <span class="badge bg-light text-dark border px-3 py-2">Total Logs: {{ all_transactions|length }}</span>
+          <div class="d-inline-flex align-items-center gap-2 bg-white border rounded-pill p-1 shadow-sm" id="auditSectionNav">
+            <a href="#recyclingLogsAuditCard" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold js-audit-nav-btn" data-target="recyclingLogsAuditCard">
+              <i class="bi bi-recycle me-1"></i>Recycling Logs Audit
+            </a>
+            <a href="#handlingAuditLogCard" class="btn btn-sm btn-light text-dark rounded-pill px-3 fw-semibold js-audit-nav-btn" data-target="handlingAuditLogCard">
+              <i class="bi bi-clipboard2-check me-1"></i>Handling Audit Log
+            </a>
+          </div>
         </div>
 
-        <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
+        <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3" id="recyclingLogsAuditCard" style="scroll-margin-top: 84px;">
+          <div class="mb-3">
+            <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Logs Audit</h5>
+            <p class="text-muted small mb-0">Audit trail of all recyclables recorded across collection units.</p>
+          </div>
+          <div class="d-none">
+            <div class="d-flex align-items-center gap-2 flex-wrap" id="adminMonitoringToolbarBtns">
+              <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+                <input type="hidden" name="tab" value="monitoring">
+                <div class="input-group input-group-sm" style="width: auto;">
+                  <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                  <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                    <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                    <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                    <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+                  </select>
+                  <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" value="{{ report_period_val }}" class="form-control js-period-val {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+                </div>
+              </form>
+              <span class="badge bg-light text-dark border px-3 d-inline-flex align-items-center" style="height: 36px; font-size: 0.85rem;">Total Logs: {{ all_transactions|length }}</span>
+            </div>
+          </div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="adminMonitoringTable" data-paginate="true" data-page-size="20">
+            <table class="table table-hover align-middle mb-0" id="adminMonitoringTable">
               <thead class="table-light">
                 <tr>
                   <th>Receipt #</th>
@@ -1003,26 +1380,207 @@
                     <td>{{ t.quantity }}</td>
                     <td class="text-end fw-bold text-success">+{{ t.points_earned }} pts</td>
                   </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No recycling transactions recorded for this period.</td>
+                  </tr>
                 {% endfor %}
               </tbody>
             </table>
           </div>
-          {% if all_transactions %}
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top pagination-container" data-target="#adminMonitoringTable">
-              <div class="text-muted small pagination-info">
-                Showing 1 to {{ 20 if all_transactions|length > 20 else all_transactions|length }} of {{ all_transactions|length }} entries
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-prev" disabled>
-                  <i class="bi bi-arrow-left me-1"></i> Prev
-                </button>
-                <span class="small fw-semibold text-muted px-2 pagination-page-indicator">Page 1 of 1</span>
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-next" {% if all_transactions|length <= 20 %}disabled{% endif %}>
-                  Next <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-4" id="handlingAuditLogCard" style="scroll-margin-top: 84px;">
+          <div class="mb-3">
+            <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Handling Audit Log</h5>
+            <p class="text-muted small mb-0">Operational history of reward handovers and resident verification handling.</p>
+          </div>
+          <div class="d-none">
+            <div class="d-flex align-items-center gap-2 flex-wrap" id="adminHandlingToolbarBtns">
+              <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+                <input type="hidden" name="tab" value="monitoring">
+                <div class="input-group input-group-sm" style="width: auto;">
+                  <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                  <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                    <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                    <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                    <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+                  </select>
+                  <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" value="{{ report_period_val }}" class="form-control js-period-val {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+                </div>
+              </form>
+              <span class="badge bg-light text-dark border px-3 d-inline-flex align-items-center" style="height: 36px; font-size: 0.85rem;">Total Events: {{ handling_logs|length }}</span>
             </div>
-          {% endif %}
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="adminHandlingAuditTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Action Type</th>
+                  <th>Reference</th>
+                  <th>Resident</th>
+                  <th>Details</th>
+                  <th>Handled By</th>
+                  <th class="text-end">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for h in handling_logs %}
+                  <tr>
+                    <td class="text-muted small">{{ h.timestamp }}</td>
+                    <td>
+                      <span class="badge {% if h.type == 'Verification' %}bg-info-subtle text-info-emphasis border border-info-subtle{% else %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% endif %}">
+                        {{ h.type }}
+                      </span>
+                    </td>
+                    <td class="font-monospace small">{{ h.reference }}</td>
+                    <td class="fw-semibold">{{ h.subject }}</td>
+                    <td class="small text-muted">{{ h.details }}</td>
+                    <td class="small">{{ h.actor }}</td>
+                    <td class="text-end">
+                      {% if h.status in ('verified', 'received') %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ h.status|title }}</span>
+                      {% elif h.status == 'released' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Released</span>
+                      {% elif h.status == 'rejected' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+                      {% else %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">{{ h.status|title }}</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No handling audit events recorded for this period.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      {% elif tab == 'metrics' %}
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+              <h3 class="fw-bold mb-0" style="color: var(--eco-forest);">Recycling Analytics & Metrics</h3>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 font-monospace small">Barangay Pinagkawitan</span>
+            </div>
+            <p class="text-muted small mb-0">Compare collected materials in estimated kilograms (kg), track EcoPoints distribution, and guide collection schedules and campaigns.</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('measurement_criteria') }}" target="_blank" class="btn btn-outline-success btn-pill d-inline-flex align-items-center gap-2">
+              <i class="bi bi-table"></i>
+              <span>Measurement Criteria Table</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="text-uppercase small fw-bold text-muted mb-2" style="letter-spacing: 0.06em;">01 &middot; Recycling Analytics Summary</div>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-1 p-3 h-100">
+              <div class="text-muted small fw-semibold">Estimated Diverted Mass</div>
+              <div class="h3 fw-bold mb-1 text-success">{{ stats.diverted_kg }} <span class="fs-6 fw-normal text-muted">kg</span></div>
+              <div class="small text-muted">{{ metrics_audit.transactions_count }} verified deposits</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-1 p-3 h-100">
+              <div class="text-muted small fw-semibold">Most Collected Material</div>
+              <div class="h5 fw-bold mb-1 text-truncate" style="color: var(--eco-forest);">{{ metrics_audit.most_collected.name }}</div>
+              <div class="small text-success fw-semibold font-monospace">{{ metrics_audit.most_collected.kg }} kg total</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-1 p-3 h-100">
+              <div class="text-muted small fw-semibold">Least Collected Material</div>
+              <div class="h5 fw-bold mb-1 text-truncate" style="color: var(--eco-accent);">{{ metrics_audit.least_collected.name }}</div>
+              <div class="small text-muted font-monospace">{{ metrics_audit.least_collected.kg }} kg total</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm rounded-1 p-3 h-100">
+              <div class="text-muted small fw-semibold">EcoPoints Distributed</div>
+              <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_points_issued) }}</div>
+              <div class="small text-muted">Avg {{ stats.avg_points_per_deposit }} pts / deposit</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-uppercase small fw-bold text-muted mb-2" style="letter-spacing: 0.06em;">02 &middot; Material Collection Analysis (Estimated kg)</div>
+        <div class="card border-0 shadow-sm rounded-1 p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Collection Trends by Material</h5>
+              <p class="text-muted small mb-0" id="metricsKgPeriodLabel">Monthly totals converted to estimated kilograms (kg)</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="btn-group btn-group-sm rounded-pill overflow-hidden border border-success" role="group" aria-label="Time filter">
+                <button type="button" class="btn btn-outline-success border-0 px-3 metrics-kg-btn" data-period="daily">Daily</button>
+                <button type="button" class="btn btn-success active border-0 px-3 metrics-kg-btn" data-period="monthly">Monthly</button>
+                <button type="button" class="btn btn-outline-success border-0 px-3 metrics-kg-btn" data-period="yearly">Yearly</button>
+              </div>
+              <select id="metricsKgRangeSelect" class="form-select form-select-sm border-success rounded-pill px-3 fw-semibold" style="width: auto; min-width: 125px;" aria-label="Select range window">
+                <option value="all">All Months</option>
+                <option value="1">1 Month</option>
+                <option value="3">1–3 Months</option>
+                <option value="6">1–6 Months</option>
+              </select>
+              <input type="month" id="metricsKgStartInput" class="form-control form-control-sm border-success rounded-pill px-3 fw-semibold" style="width: auto; min-width: 145px;" max="{{ today_month }}" title="Start date/month/year" aria-label="Start date">
+            </div>
+          </div>
+          <div style="height: 270px; position: relative;">
+            <canvas id="metricsKgBarChart"></canvas>
+          </div>
+          <div class="eco-insight-bar mt-3 d-flex align-items-start gap-2">
+            <i class="bi bi-lightbulb-fill mt-1" style="color: var(--eco-accent);"></i>
+            <div class="small text-dark">
+              <span class="fw-bold">Interpretation &amp; Decision:</span>
+              <span id="metricsKgInterpretation">{{ metrics_audit.charts.grouped_kg.monthly.interpretation }}</span>
+              Piece-based items (bottles/cans) are converted to <span class="font-monospace">kg</span> using verified SPU / NRC / EPA NRMRL weight factors so materials are never mixed by raw count.
+            </div>
+          </div>
+        </div>
+
+        <div class="text-uppercase small fw-bold text-muted mb-2" style="letter-spacing: 0.06em;">03 &middot; EcoPoints Distributed Over Time</div>
+        <div class="card border-0 shadow-sm rounded-1 p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Reward Points Distribution</h5>
+              <p class="text-muted small mb-0">Monitor reward expenses and resident participation across the selected timeframe.</p>
+            </div>
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 small" id="metricsPtsScopeBadge">Monthly View</span>
+          </div>
+          <div style="height: 220px; position: relative;">
+            <canvas id="metricsPtsBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="text-uppercase small fw-bold text-muted mb-2" style="letter-spacing: 0.06em;">04 &middot; Recycling Prediction (7-Day Forecast)</div>
+        <div class="card border-0 shadow-sm rounded-1 p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Actual vs 7-Day Forecast</h5>
+              <p class="text-muted small mb-0">Historical daily totals paired with linear regression 7-day prediction.</p>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Forecast metric toggle">
+              <button type="button" class="btn btn-success active" id="metricsFcToggleItems">Items</button>
+              <button type="button" class="btn btn-outline-success" id="metricsFcTogglePoints">Points</button>
+            </div>
+          </div>
+          <div style="height: 250px; position: relative;">
+            <canvas id="metricsForecastLineChart"></canvas>
+          </div>
+          <div class="eco-insight-bar mt-3 d-flex align-items-start gap-2">
+            <i class="bi bi-lightbulb-fill mt-1" style="color: var(--eco-accent);"></i>
+            <div class="small text-dark">
+              <span class="fw-bold">Forecast Insight:</span>
+              Activity is <span class="fw-semibold">{{ stats.forecast.trend_direction|lower }}</span> at an average of <span class="font-monospace fw-semibold">{{ stats.forecast.avg_daily_items }} units</span> per active day. Projected next 7 days: <span class="font-monospace fw-semibold">{{ stats.forecast.projected_7d_items }} units</span> &middot; Next 30 days: <span class="font-monospace fw-semibold">{{ stats.forecast.projected_30d_items }} units</span> (~{{ "{:,}".format(stats.forecast.projected_30d_points) }} pts).
+            </div>
+          </div>
         </div>
 
       {% elif tab == 'reports' %}
@@ -1032,15 +1590,27 @@
               <h3 class="fw-bold mb-0">Barangay Recycling & Environmental Analytics</h3>
               <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Official Compliance</span>
             </div>
-            <p class="text-muted mb-0">Live community recycling monitoring, material streams, resident participation, and official records for <strong>{{ selected_barangay_label }}</strong>.</p>
+            <p class="text-muted mb-0">Live community recycling monitoring, material streams, resident participation, and official records for <strong>{{ selected_barangay_label }}</strong> &middot; <span class="fw-semibold text-success">{{ report_period_label }}</span>.</p>
           </div>
-          <form action="{{ url_for('admin') }}" method="GET" class="m-0">
+          <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-flex flex-wrap align-items-center gap-2" id="reportPeriodForm">
             <input type="hidden" name="tab" value="reports">
-            <div class="input-group input-group-sm">
+            <div class="input-group input-group-sm" style="width: auto;">
+              <span class="input-group-text bg-white border-success text-success rounded-start-2">
+                <i class="bi bi-calendar3"></i>
+              </span>
+              <select name="period" id="reportPeriodMode" class="form-select border-success fw-semibold" style="min-width: 120px;">
+                <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+              </select>
+              <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" id="reportPeriodVal" value="{{ report_period_val }}" class="form-control border-success {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 155px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+            </div>
+            <div class="input-group input-group-sm" style="width: auto;">
               <span class="input-group-text bg-white border-success text-success rounded-start-2">
                 <i class="bi bi-geo-alt-fill"></i>
               </span>
-              <select name="barangay" id="reportBarangayFilter" class="form-select border-success fw-semibold rounded-end-2" onchange="this.form.submit()" aria-label="Filter reports by Barangay" style="min-width: 220px;">
+              <select name="barangay" id="reportBarangayFilter" class="form-select border-success fw-semibold rounded-end-2" onchange="this.form.submit()" aria-label="Filter reports by Barangay" style="min-width: 200px;">
                 {% for rb in report_barangays %}
                   <option value="{{ rb.barangay }}" {% if selected_barangay|lower == rb.barangay|lower %}selected{% endif %}>{{ rb.label }}</option>
                 {% endfor %}
@@ -1123,68 +1693,38 @@
             <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Material Category Share</h5>
-                  <p class="text-muted small mb-0">Proportion of collected recyclables by category.</p>
+                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Collected Streams</h5>
+                  <p class="text-muted small mb-0">Share of recyclables by material.</p>
                 </div>
-                <span class="badge text-success px-2 py-1 small">
-                  {{ stats.total_items_collected }} Total Items
-                </span>
               </div>
-              <div style="height: 260px; position: relative;">
-                <canvas id="materialsPieChart"></canvas>
+              <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap my-auto">
+                <div class="eco-donut-wrap">
+                  <canvas id="materialsPieChart"></canvas>
+                  <div class="eco-donut-center">
+                    <div class="h4 fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_items_collected) }}</div>
+                    <div class="small text-muted" style="font-size: 0.72rem;">total units</div>
+                  </div>
+                </div>
+                <div class="flex-grow-1" style="min-width: 135px;">
+                  {% for item in stats.material_stream_performance[:5] %}
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 small">
+                      <span class="d-flex align-items-center gap-2 text-truncate">
+                        <span class="rounded-circle flex-shrink-0" style="width: 9px; height: 9px; background-color: {{ item.color }};"></span>
+                        <span class="text-dark fw-medium text-truncate">{{ item.name }}</span>
+                      </span>
+                      <span class="text-muted font-monospace flex-shrink-0">{{ item.qty }} <span class="text-secondary">({{ item.share }}%)</span></span>
+                    </div>
+                  {% else %}
+                    <div class="text-muted small text-center">No materials logged yet.</div>
+                  {% endfor %}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="row g-4 mb-4">
-          <div class="col-lg-7">
-            <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Material Stream Performance</h5>
-                  <p class="text-muted small mb-0">Barangay collection quantities, points awarded, and percentage volume.</p>
-                </div>
-              </div>
-              <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="table-light small">
-                    <tr>
-                      <th>Material Stream</th>
-                      <th>Category</th>
-                      <th class="text-center">Units Collected</th>
-                      <th class="text-end">Points Awarded</th>
-                      <th class="text-end">% Share</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for item in stats.material_stream_performance %}
-                    <tr>
-                      <td class="fw-semibold">
-                        <span class="d-inline-block rounded-circle me-2" style="width: 8px; height: 8px; background-color: {{ item.color }};"></span>
-                        {{ item.name }}
-                      </td>
-                      <td><span class="badge bg-light text-dark border">{{ item.category }}</span></td>
-                      <td class="text-center fw-bold">{{ item.qty }}</td>
-                      <td class="text-end text-success fw-bold">+{{ "{:,}".format(item.points) }} pts</td>
-                      <td class="text-end">
-                        <div class="d-flex align-items-center justify-content-end gap-2">
-                          <span class="small fw-semibold">{{ item.share }}%</span>
-                        </div>
-                      </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                      <td colspan="5" class="text-center text-muted py-4">No materials configured yet.</td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-5">
+          <div class="col-12">
             <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
@@ -1251,11 +1791,11 @@
                 </ul>
               </div>
               <div class="d-flex gap-2">
-                <a href="{{ url_for('report_participation_pdf', barangay=selected_barangay) }}" target="_blank" class="btn btn-forest btn-pill flex-grow-1 d-flex align-items-center justify-content-center gap-2">
+                <a href="{{ url_for('report_participation_pdf', barangay=selected_barangay, period=report_period, period_val=report_period_val) }}" target="_blank" class="btn btn-forest btn-pill flex-grow-1 d-flex align-items-center justify-content-center gap-2">
                   <i class="bi bi-file-earmark-pdf"></i>
                   <span>View PDF Report</span>
                 </a>
-                <a href="{{ url_for('report_participation_pdf', barangay=selected_barangay, download=1) }}" class="btn btn-outline-secondary btn-pill px-3 d-flex align-items-center" title="Download PDF">
+                <a href="{{ url_for('report_participation_pdf', barangay=selected_barangay, period=report_period, period_val=report_period_val, download=1) }}" class="btn btn-outline-secondary btn-pill px-3 d-flex align-items-center" title="Download PDF">
                   <i class="bi bi-download"></i>
                 </a>
               </div>
@@ -1294,11 +1834,11 @@
                 </ul>
               </div>
               <div class="d-flex gap-2">
-                <a href="{{ url_for('report_materials_pdf', barangay=selected_barangay) }}" target="_blank" class="btn btn-forest btn-pill flex-grow-1 d-flex align-items-center justify-content-center gap-2">
+                <a href="{{ url_for('report_materials_pdf', barangay=selected_barangay, period=report_period, period_val=report_period_val) }}" target="_blank" class="btn btn-forest btn-pill flex-grow-1 d-flex align-items-center justify-content-center gap-2">
                   <i class="bi bi-file-earmark-pdf"></i>
                   <span>View PDF Report</span>
                 </a>
-                <a href="{{ url_for('report_materials_pdf', barangay=selected_barangay, download=1) }}" class="btn btn-outline-secondary btn-pill px-3 d-flex align-items-center" title="Download PDF">
+                <a href="{{ url_for('report_materials_pdf', barangay=selected_barangay, period=report_period, period_val=report_period_val, download=1) }}" class="btn btn-outline-secondary btn-pill px-3 d-flex align-items-center" title="Download PDF">
                   <i class="bi bi-download"></i>
                 </a>
               </div>
@@ -1542,12 +2082,16 @@
               </div>
               <div class="row g-2 mb-3">
                 <div class="col-md-6">
-                  <label class="form-label small fw-semibold mb-1">Barangay</label>
-                  <input type="text" name="barangay" class="form-control rounded-3" value="Pinagkawitan" minlength="2" maxlength="100" title="Barangay must be at least 2 characters." required>
+                  <label class="form-label small fw-semibold mb-1">City / Municipality</label>
+                  <select name="city" id="addStationCity" class="form-select rounded-3" required>
+                    <option value="Lipa City" selected>Lipa City</option>
+                  </select>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-semibold mb-1">City</label>
-                  <input type="text" name="city" class="form-control rounded-3" value="Lipa City" minlength="2" maxlength="100" pattern="^[A-Za-z\s\.\-']{2,}$" title="City must be at least 2 characters and contain letters only." required>
+                  <label class="form-label small fw-semibold mb-1">Barangay</label>
+                  <select name="barangay" id="addStationBrgy" class="form-select rounded-3" required>
+                    <option value="Pinagkawitan" selected>Pinagkawitan</option>
+                  </select>
                 </div>
               </div>
               <div class="d-flex justify-content-end gap-2">
@@ -1948,17 +2492,24 @@
         <input type="hidden" name="admin_action" value="save_material">
         <div class="modal-body py-3 px-4">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-muted mb-1">Material Name</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-semibold text-muted mb-0">Material Name</label>
+              <span class="small text-muted font-monospace" id="addMatNameCount">0/50</span>
+            </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-box-seam"></i></span>
-              <input type="text" name="mat_name" class="form-control border-start-0 rounded-end-3" placeholder="e.g. Cardboard Boxes" minlength="2" maxlength="80" pattern="^[A-Za-z0-9\s\.\-\(\)\/]{2,}$" title="Material name must be at least 2 characters." required>
+              <input type="text" name="mat_name" id="addMatName" class="form-control border-start-0 rounded-end-3" placeholder="e.g. Cardboard Boxes" minlength="2" required>
+            </div>
+            <div class="messenger-error-msg" id="addMatNameErr" style="display: none;">
+              <i class="bi bi-exclamation-circle"></i>
+              <span class="msg-text">Material name cannot exceed 50 characters.</span>
             </div>
           </div>
           <div class="mb-3">
             <label class="form-label small fw-semibold text-muted mb-1">Category</label>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-tag"></i></span>
-              <select name="mat_cat" class="form-select border-start-0 rounded-end-3" required>
+              <select name="mat_cat" id="addMatCat" class="form-select border-start-0 rounded-end-3" required>
                 <option value="Plastic Bottles">Plastic Bottles</option>
                 <option value="Paper & Cardboard">Paper & Cardboard</option>
                 <option value="Metal Cans">Metal Cans</option>
@@ -1973,22 +2524,29 @@
               <label class="form-label small fw-semibold text-muted mb-1">Points per Unit</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-coin text-warning"></i></span>
-                <input type="number" name="mat_points" class="form-control border-start-0 rounded-end-3" value="5" min="1" max="100000" step="1" title="Points must be at least 1." required>
+                <input type="number" name="mat_points" id="addMatPoints" class="form-control border-start-0 rounded-end-3" value="5" min="1" max="100" step="1" title="Points must be between 1 and 100." required>
+              </div>
+              <div class="messenger-error-msg" id="addMatPointsErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Points must be between 1 and 100.</span>
               </div>
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label small fw-semibold text-muted mb-1">Unit of Measurement</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-speedometer2"></i></span>
-                <select name="mat_unit" class="form-select border-start-0 rounded-end-3" required>
-                  <option value="piece">piece</option>
-                  <option value="kg">kg</option>
+                <select name="mat_unit" id="addMatUnit" class="form-select border-start-0 rounded-end-3" required>
                   <option value="bottle">bottle</option>
                   <option value="can">can</option>
-                  <option value="bundle">bundle</option>
+                  <option value="kg">kg</option>
+                  <option value="piece">piece</option>
                 </select>
               </div>
             </div>
+          </div>
+          <div class="p-3 rounded-3 border bg-light small" id="addMatStandardPreview">
+            <div class="fw-bold" style="color: var(--eco-forest);">Standard Overview</div>
+            <div class="text-muted" id="addMatStandardText">Loading standard...</div>
           </div>
         </div>
         <div class="modal-footer border-0 pt-0 px-4 pb-3 d-flex justify-content-end gap-2">
@@ -2023,17 +2581,31 @@
         <input type="hidden" name="mat_id" id="editMatId">
         <div class="modal-body py-3 px-4">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-muted mb-1">Material Name</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-semibold text-muted mb-0">Material Name</label>
+              <span class="small text-muted font-monospace" id="editMatNameCount">0/50</span>
+            </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-recycle"></i></span>
-              <input type="text" name="mat_name" id="editMatName" class="form-control border-start-0 rounded-end-3" minlength="2" maxlength="80" pattern="^[A-Za-z0-9\s\.\-\(\)\/]{2,}$" title="Material name must be at least 2 characters." required>
+              <input type="text" name="mat_name" id="editMatName" class="form-control border-start-0 rounded-end-3" minlength="2" required>
+            </div>
+            <div class="messenger-error-msg" id="editMatNameErr" style="display: none;">
+              <i class="bi bi-exclamation-circle"></i>
+              <span class="msg-text">Material name cannot exceed 50 characters.</span>
             </div>
           </div>
           <div class="mb-3">
             <label class="form-label small fw-semibold text-muted mb-1">Category</label>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-tag"></i></span>
-              <input type="text" name="mat_cat" id="editMatCat" class="form-control border-start-0 rounded-end-3" minlength="2" maxlength="50" required>
+              <select name="mat_cat" id="editMatCat" class="form-select border-start-0 rounded-end-3" required>
+                <option value="Plastic Bottles">Plastic Bottles</option>
+                <option value="Paper & Cardboard">Paper & Cardboard</option>
+                <option value="Metal Cans">Metal Cans</option>
+                <option value="Glass Bottles">Glass Bottles</option>
+                <option value="Electronic Waste">Electronic Waste</option>
+                <option value="Other Recyclables">Other Recyclables</option>
+              </select>
             </div>
           </div>
           <div class="row g-2 mb-3">
@@ -2041,14 +2613,23 @@
               <label class="form-label small fw-semibold text-muted mb-1">Points per Unit</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-coin text-warning"></i></span>
-                <input type="number" name="mat_points" id="editMatPoints" class="form-control border-start-0 rounded-end-3" min="1" max="100000" step="1" title="Points must be at least 1." required>
+                <input type="number" name="mat_points" id="editMatPoints" class="form-control border-start-0 rounded-end-3" min="1" max="100" step="1" title="Points must be between 1 and 100." required>
+              </div>
+              <div class="messenger-error-msg" id="editMatPointsErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Points must be between 1 and 100.</span>
               </div>
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label small fw-semibold text-muted mb-1">Unit</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-box-seam"></i></span>
-                <input type="text" name="mat_unit" id="editMatUnit" class="form-control border-start-0 rounded-end-3" minlength="1" maxlength="20" required>
+                <select name="mat_unit" id="editMatUnit" class="form-select border-start-0 rounded-end-3" required>
+                  <option value="bottle">bottle</option>
+                  <option value="can">can</option>
+                  <option value="kg">kg</option>
+                  <option value="piece">piece</option>
+                </select>
               </div>
             </div>
           </div>
@@ -2084,10 +2665,17 @@
         <input type="hidden" name="admin_action" value="save_reward">
         <div class="modal-body py-3 px-4">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-muted mb-1">Reward Title</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-semibold text-muted mb-0">Reward Title</label>
+              <span class="small text-muted font-monospace" id="addRewTitleCount">0/100</span>
+            </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-gift"></i></span>
-              <input type="text" name="rew_title" class="form-control border-start-0 rounded-end-3" placeholder="e.g. 5kg Premium Rice or Grocery Voucher" minlength="3" maxlength="100" title="Reward title must be at least 3 characters." required>
+              <input type="text" name="rew_title" id="addRewTitle" class="form-control border-start-0 rounded-end-3" placeholder="e.g. 5kg Premium Rice or Grocery Voucher" minlength="3" required>
+            </div>
+            <div class="messenger-error-msg" id="addRewTitleErr" style="display: none;">
+              <i class="bi bi-exclamation-circle"></i>
+              <span class="msg-text">Reward title limit is 100 characters.</span>
             </div>
           </div>
           <div class="row g-3 mb-3">
@@ -2105,10 +2693,17 @@
               </div>
             </div>
             <div class="col-12 col-sm-6">
-              <label class="form-label small fw-semibold text-muted mb-1">Partner / Provider</label>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-semibold text-muted mb-0">Partner / Provider</label>
+                <span class="small text-muted font-monospace" id="addRewPartnerCount">0/50</span>
+              </div>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-shop"></i></span>
-                <input type="text" name="rew_partner" class="form-control border-start-0 rounded-end-3" placeholder="e.g. Barangay Food Bank" maxlength="100">
+                <input type="text" name="rew_partner" id="addRewPartner" class="form-control border-start-0 rounded-end-3" placeholder="e.g. Barangay Food Bank">
+              </div>
+              <div class="messenger-error-msg" id="addRewPartnerErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Provider name limit is 50 characters.</span>
               </div>
             </div>
           </div>
@@ -2117,14 +2712,22 @@
               <label class="form-label small fw-semibold text-muted mb-1">Points Required</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-coin text-warning"></i></span>
-                <input type="number" name="rew_points" class="form-control border-start-0 rounded-end-3" value="300" min="1" max="1000000" step="1" title="Points required must be at least 1." required>
+                <input type="number" name="rew_points" id="addRewPoints" class="form-control border-start-0 rounded-end-3" value="300" min="1" max="10000" step="1" title="Points required must be between 1 and 10,000." required>
+              </div>
+              <div class="messenger-error-msg" id="addRewPointsErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Points must be between 1 and 10,000.</span>
               </div>
             </div>
             <div class="col-12 col-sm-6">
               <label class="form-label small fw-semibold text-muted mb-1">Initial Stock Available</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-box"></i></span>
-                <input type="number" name="rew_stock" class="form-control border-start-0 rounded-end-3" value="50" min="0" max="100000" step="1" title="Stock cannot be negative." required>
+                <input type="number" name="rew_stock" id="addRewStock" class="form-control border-start-0 rounded-end-3" value="50" min="0" max="500" step="1" title="Stock must be between 0 and 500." required>
+              </div>
+              <div class="messenger-error-msg" id="addRewStockErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Stock must be between 0 and 500.</span>
               </div>
             </div>
           </div>
@@ -2161,10 +2764,17 @@
         <input type="hidden" name="reward_id" id="editRewardId">
         <div class="modal-body py-3 px-4">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-muted mb-1">Reward Title</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-semibold text-muted mb-0">Reward Title</label>
+              <span class="small text-muted font-monospace" id="editRewTitleCount">0/100</span>
+            </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-gift"></i></span>
-              <input type="text" name="rew_title" id="editRewardTitle" class="form-control border-start-0 rounded-end-3" minlength="3" maxlength="100" title="Reward title must be at least 3 characters." required>
+              <input type="text" name="rew_title" id="editRewardTitle" class="form-control border-start-0 rounded-end-3" minlength="3" required>
+            </div>
+            <div class="messenger-error-msg" id="editRewTitleErr" style="display: none;">
+              <i class="bi bi-exclamation-circle"></i>
+              <span class="msg-text">Reward title limit is 100 characters.</span>
             </div>
           </div>
           <div class="row g-2 mb-3">
@@ -2177,6 +2787,7 @@
                   <option value="Canned Goods">Canned Goods</option>
                   <option value="Merchandise">Merchandise</option>
                   <option value="Household">Household</option>
+                  <option value="Vouchers">Vouchers</option>
                 </select>
               </div>
             </div>
@@ -2184,7 +2795,11 @@
               <label class="form-label small fw-semibold text-muted mb-1">Points Required</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-coin text-warning"></i></span>
-                <input type="number" name="rew_points" id="editRewardPoints" class="form-control border-start-0 rounded-end-3" min="1" max="1000000" step="1" title="Points required must be at least 1." required>
+                <input type="number" name="rew_points" id="editRewardPoints" class="form-control border-start-0 rounded-end-3" min="1" max="10000" step="1" title="Points required must be between 1 and 10,000." required>
+              </div>
+              <div class="messenger-error-msg" id="editRewPointsErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Points must be between 1 and 10,000.</span>
               </div>
             </div>
           </div>
@@ -2193,14 +2808,25 @@
               <label class="form-label small fw-semibold text-muted mb-1">Stock Available</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-layers"></i></span>
-                <input type="number" name="rew_stock" id="editRewardStock" class="form-control border-start-0 rounded-end-3" min="0" max="100000" step="1" title="Stock cannot be negative." required>
+                <input type="number" name="rew_stock" id="editRewardStock" class="form-control border-start-0 rounded-end-3" min="0" max="500" step="1" title="Stock must be between 0 and 500." required>
+              </div>
+              <div class="messenger-error-msg" id="editRewStockErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Stock must be between 0 and 500.</span>
               </div>
             </div>
             <div class="col-12 col-sm-6">
-              <label class="form-label small fw-semibold text-muted mb-1">Partner / Provider</label>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-semibold text-muted mb-0">Partner / Provider</label>
+                <span class="small text-muted font-monospace" id="editRewPartnerCount">0/50</span>
+              </div>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-building"></i></span>
-                <input type="text" name="rew_partner" id="editRewardPartner" class="form-control border-start-0 rounded-end-3" maxlength="100">
+                <input type="text" name="rew_partner" id="editRewardPartner" class="form-control border-start-0 rounded-end-3">
+              </div>
+              <div class="messenger-error-msg" id="editRewPartnerErr" style="display: none;">
+                <i class="bi bi-exclamation-circle"></i>
+                <span class="msg-text">Provider name limit is 50 characters.</span>
               </div>
             </div>
           </div>
@@ -2281,15 +2907,7 @@ document.addEventListener('DOMContentLoaded', function() {
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            display: true,
-            position: 'bottom',
-            labels: {
-              usePointStyle: true,
-              pointStyle: 'circle',
-              boxWidth: 8,
-              padding: 12,
-              font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
-            }
+            display: false
           },
           tooltip: {
             callbacks: {
@@ -2302,23 +2920,37 @@ document.addEventListener('DOMContentLoaded', function() {
             }
           }
         },
-        cutout: '66%'
+        cutout: '68%'
       }
     });
   }
 
+  function expandSingleDay(labels, s1, s2) {
+    if (!Array.isArray(labels) || labels.length !== 1) {
+      return { labels: labels || [], s1: s1 || [], s2: s2 || [] };
+    }
+    const d = labels[0];
+    return {
+      labels: [d + ' Start', d, d + ' End'],
+      s1: [0, (s1 && s1[0]) || 0, (s1 && s1[0]) || 0],
+      s2: [0, (s2 && s2[0]) || 0, (s2 && s2[0]) || 0]
+    };
+  }
+
   const lineCanvas = document.getElementById('collectionLineChart');
   if (lineCanvas && typeof Chart !== 'undefined') {
+    const repTl = expandSingleDay(adminCharts.timelineLabels, adminCharts.timelineItems, adminCharts.timelinePoints);
     new Chart(lineCanvas, {
       type: 'line',
       data: {
-        labels: adminCharts.timelineLabels,
+        labels: repTl.labels,
         datasets: [
           {
             label: 'Items Collected',
-            data: adminCharts.timelineItems,
+            data: repTl.s1,
             borderColor: '#198754',
-            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            backgroundColor: 'rgba(25, 135, 84, 0.14)',
+            borderWidth: 2.5,
             fill: true,
             tension: 0.35,
             pointRadius: 4,
@@ -2326,9 +2958,10 @@ document.addEventListener('DOMContentLoaded', function() {
           },
           {
             label: 'Points Awarded',
-            data: adminCharts.timelinePoints,
+            data: repTl.s2,
             borderColor: '#0d6efd',
-            backgroundColor: 'rgba(13, 110, 253, 0.05)',
+            backgroundColor: 'rgba(13, 110, 253, 0.08)',
+            borderWidth: 2.5,
             fill: true,
             tension: 0.35,
             pointRadius: 4,
@@ -2382,15 +3015,7 @@ document.addEventListener('DOMContentLoaded', function() {
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            display: true,
-            position: 'bottom',
-            labels: {
-              usePointStyle: true,
-              pointStyle: 'circle',
-              boxWidth: 8,
-              padding: 12,
-              font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
-            }
+            display: false
           },
           tooltip: {
             callbacks: {
@@ -2403,37 +3028,70 @@ document.addEventListener('DOMContentLoaded', function() {
             }
           }
         },
-        cutout: '66%'
+        cutout: '68%'
       }
     });
   }
 
-  const adminDashLine = document.getElementById('adminDashLineChart');
-  if (adminDashLine && typeof Chart !== 'undefined') {
-    new Chart(adminDashLine, {
+  function makeSparkline(id, data, color, fill) {
+    const el = document.getElementById(id);
+    if (!el || typeof Chart === 'undefined') return;
+    const pts = (Array.isArray(data) && data.length > 0) ? data.slice(-10) : [0, 0];
+    const radii = pts.map((_, idx) => idx === pts.length - 1 ? 3.5 : 0);
+    new Chart(el, {
       type: 'line',
       data: {
-        labels: adminCharts.timelineLabels,
+        labels: pts.map((_, idx) => idx + 1),
+        datasets: [{
+          data: pts,
+          borderColor: color,
+          backgroundColor: fill,
+          borderWidth: 2,
+          fill: true,
+          tension: 0.35,
+          pointRadius: radii,
+          pointBackgroundColor: color,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: { x: { display: false }, y: { display: false, beginAtZero: true } }
+      }
+    });
+  }
+
+  const forecastLabels = {{ stats.forecast['labels']|tojson }};
+  const forecastItems = {{ stats.forecast['items']|tojson }};
+  const forecastPoints = {{ stats.forecast['points']|tojson }};
+  const timelineDeposits = {{ stats.timeline_deposits|tojson }};
+
+  makeSparkline('sparkItems', adminCharts.timelineItems, '#198754', 'rgba(25, 135, 84, 0.14)');
+  makeSparkline('sparkPoints', adminCharts.timelinePoints, '#083c21', 'rgba(8, 60, 33, 0.12)');
+  makeSparkline('sparkDeposits', timelineDeposits, '#0d6efd', 'rgba(13, 110, 253, 0.12)');
+  makeSparkline('sparkForecast', timelineDeposits, '#ff6b00', 'rgba(255, 107, 0, 0.14)');
+
+  const adminDashLine = document.getElementById('adminDashLineChart');
+  if (adminDashLine && typeof Chart !== 'undefined') {
+    const dashTl = expandSingleDay(adminCharts.timelineLabels, adminCharts.timelineItems, adminCharts.timelinePoints);
+    const trendChart = new Chart(adminDashLine, {
+      type: 'line',
+      data: {
+        labels: dashTl.labels,
         datasets: [
           {
-            label: 'Items Collected',
-            data: adminCharts.timelineItems,
+            label: 'Actual Items',
+            data: dashTl.s1,
             borderColor: '#198754',
-            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            backgroundColor: 'rgba(25, 135, 84, 0.14)',
+            borderWidth: 2.5,
             fill: true,
             tension: 0.35,
-            pointRadius: 4,
+            pointRadius: 3.5,
             pointBackgroundColor: '#198754'
-          },
-          {
-            label: 'Points Awarded',
-            data: adminCharts.timelinePoints,
-            borderColor: '#0d6efd',
-            backgroundColor: 'rgba(13, 110, 253, 0.05)',
-            fill: true,
-            tension: 0.35,
-            pointRadius: 4,
-            pointBackgroundColor: '#0d6efd'
           }
         ]
       },
@@ -2443,8 +3101,10 @@ document.addEventListener('DOMContentLoaded', function() {
         plugins: {
           legend: {
             position: 'top',
+            align: 'start',
             labels: {
-              boxWidth: 12,
+              usePointStyle: true,
+              boxWidth: 10,
               font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
             }
           }
@@ -2462,6 +3122,126 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
     });
+
+    const btnItems = document.getElementById('trendToggleItems');
+    const btnPoints = document.getElementById('trendTogglePoints');
+    if (btnItems && btnPoints) {
+      btnItems.addEventListener('click', function() {
+        btnItems.classList.add('btn-success', 'active');
+        btnItems.classList.remove('btn-outline-success');
+        btnPoints.classList.remove('btn-success', 'active');
+        btnPoints.classList.add('btn-outline-success');
+        trendChart.data.datasets[0].label = 'Actual Items';
+        trendChart.data.datasets[0].data = dashTl.s1;
+        trendChart.data.datasets[0].borderColor = '#198754';
+        trendChart.data.datasets[0].backgroundColor = 'rgba(25, 135, 84, 0.14)';
+        trendChart.data.datasets[0].pointBackgroundColor = '#198754';
+        trendChart.update();
+      });
+      btnPoints.addEventListener('click', function() {
+        btnPoints.classList.add('btn-success', 'active');
+        btnPoints.classList.remove('btn-outline-success');
+        btnItems.classList.remove('btn-success', 'active');
+        btnItems.classList.add('btn-outline-success');
+        trendChart.data.datasets[0].label = 'Actual Points';
+        trendChart.data.datasets[0].data = dashTl.s2;
+        trendChart.data.datasets[0].borderColor = '#0d6efd';
+        trendChart.data.datasets[0].backgroundColor = 'rgba(13, 110, 253, 0.08)';
+        trendChart.data.datasets[0].pointBackgroundColor = '#0d6efd';
+        trendChart.update();
+      });
+    }
+  }
+
+  const metricsFcLine = document.getElementById('metricsForecastLineChart');
+  if (metricsFcLine && typeof Chart !== 'undefined') {
+    const histLen = adminCharts.timelineLabels.length;
+    const combinedLabels = adminCharts.timelineLabels.concat(forecastLabels);
+    const paddedHistItems = adminCharts.timelineItems.concat(new Array(forecastLabels.length).fill(null));
+    const paddedHistPoints = adminCharts.timelinePoints.concat(new Array(forecastLabels.length).fill(null));
+    const paddedFcItems = new Array(Math.max(0, histLen - 1)).fill(null)
+      .concat(histLen > 0 ? [adminCharts.timelineItems[histLen - 1]] : [])
+      .concat(forecastItems);
+    const paddedFcPoints = new Array(Math.max(0, histLen - 1)).fill(null)
+      .concat(histLen > 0 ? [adminCharts.timelinePoints[histLen - 1]] : [])
+      .concat(forecastPoints);
+
+    const fcChart = new Chart(metricsFcLine, {
+      type: 'line',
+      data: {
+        labels: combinedLabels,
+        datasets: [
+          {
+            label: 'Actual Items',
+            data: paddedHistItems,
+            borderColor: '#198754',
+            backgroundColor: 'rgba(25, 135, 84, 0.08)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#198754'
+          },
+          {
+            label: 'Forecast Items (7d)',
+            data: paddedFcItems,
+            borderColor: '#ff6b00',
+            borderWidth: 2.2,
+            borderDash: [6, 5],
+            fill: false,
+            tension: 0.35,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#ff6b00'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'start',
+            labels: {
+              usePointStyle: true,
+              boxWidth: 10,
+              font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } } },
+          y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } } }
+        }
+      }
+    });
+
+    const fcItemsBtn = document.getElementById('metricsFcToggleItems');
+    const fcPointsBtn = document.getElementById('metricsFcTogglePoints');
+    if (fcItemsBtn && fcPointsBtn) {
+      fcItemsBtn.addEventListener('click', function() {
+        fcItemsBtn.classList.add('btn-success', 'active');
+        fcItemsBtn.classList.remove('btn-outline-success');
+        fcPointsBtn.classList.remove('btn-success', 'active');
+        fcPointsBtn.classList.add('btn-outline-success');
+        fcChart.data.datasets[0].label = 'Actual Items';
+        fcChart.data.datasets[0].data = paddedHistItems;
+        fcChart.data.datasets[1].label = 'Forecast Items (7d)';
+        fcChart.data.datasets[1].data = paddedFcItems;
+        fcChart.update();
+      });
+      fcPointsBtn.addEventListener('click', function() {
+        fcPointsBtn.classList.add('btn-success', 'active');
+        fcPointsBtn.classList.remove('btn-outline-success');
+        fcItemsBtn.classList.remove('btn-success', 'active');
+        fcItemsBtn.classList.add('btn-outline-success');
+        fcChart.data.datasets[0].label = 'Actual Points';
+        fcChart.data.datasets[0].data = paddedHistPoints;
+        fcChart.data.datasets[1].label = 'Forecast Points (7d)';
+        fcChart.data.datasets[1].data = paddedFcPoints;
+        fcChart.update();
+      });
+    }
   }
   function closeParentDropdown(el) {
     const dropdownEl = el.closest('.dropdown');
@@ -2542,14 +3322,221 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  const materialUnitMap = {
+    'Plastic Bottles': ['bottle', 'kg', 'piece'],
+    'Glass Bottles': ['bottle', 'kg', 'piece'],
+    'Metal Cans': ['can', 'kg', 'piece'],
+    'Paper & Cardboard': ['kg', 'piece'],
+    'Electronic Waste': ['piece', 'kg'],
+    'Other Recyclables': ['kg', 'piece']
+  };
+
+  function syncMaterialUnits(catEl, unitEl, preferredUnit) {
+    if (!catEl || !unitEl) return;
+    const allowed = materialUnitMap[catEl.value] || ['kg', 'piece'];
+    Array.from(unitEl.options).forEach(opt => {
+      const ok = allowed.includes(opt.value);
+      opt.disabled = !ok;
+      opt.hidden = !ok;
+    });
+    const wanted = (preferredUnit || unitEl.value || '').toLowerCase();
+    if (allowed.includes(wanted)) {
+      unitEl.value = wanted;
+    } else {
+      unitEl.value = allowed[0];
+    }
+  }
+
+  let materialStandardsCache = [];
+  function loadStandardPreview(catEl, unitEl, textEl, ptsInput, autoFill) {
+    if (!catEl || !unitEl || !textEl) return;
+    const cat = (catEl.value || '').toLowerCase();
+    const unit = (unitEl.value || '').toLowerCase();
+    const hit = materialStandardsCache.find(s => (s.category || '').toLowerCase() === cat && (s.unit || '').toLowerCase() === unit);
+    if (!hit) {
+      textEl.textContent = 'No standard entry found for this selection.';
+      return;
+    }
+    textEl.textContent = '~' + hit.kg_per_unit + ' kg / ' + hit.unit + ' · Recommended: ' + hit.suggested_points + ' pts · ' + hit.source;
+    if (autoFill && ptsInput) {
+      ptsInput.value = hit.suggested_points;
+    }
+  }
+
+  const addMatCatEl = document.getElementById('addMatCat');
+  const addMatUnitEl = document.getElementById('addMatUnit');
+  const addMatPointsEl = document.getElementById('addMatPoints');
+  const addMatStdTextEl = document.getElementById('addMatStandardText');
+  if (addMatCatEl && addMatUnitEl) {
+    syncMaterialUnits(addMatCatEl, addMatUnitEl);
+    fetch('/api/material-standards')
+      .then(r => r.json())
+      .then(d => {
+        materialStandardsCache = Array.isArray(d.standards) ? d.standards : [];
+        loadStandardPreview(addMatCatEl, addMatUnitEl, addMatStdTextEl, addMatPointsEl, true);
+      })
+      .catch(() => {});
+    addMatCatEl.addEventListener('change', function() {
+      syncMaterialUnits(addMatCatEl, addMatUnitEl);
+      loadStandardPreview(addMatCatEl, addMatUnitEl, addMatStdTextEl, addMatPointsEl, true);
+    });
+    addMatUnitEl.addEventListener('change', function() {
+      loadStandardPreview(addMatCatEl, addMatUnitEl, addMatStdTextEl, addMatPointsEl, true);
+    });
+  }
+
+  const editMatCatEl = document.getElementById('editMatCat');
+  const editMatUnitEl = document.getElementById('editMatUnit');
+  if (editMatCatEl && editMatUnitEl) {
+    editMatCatEl.addEventListener('change', function() {
+      syncMaterialUnits(editMatCatEl, editMatUnitEl);
+    });
+  }
+
+  function bindMatNameLimit(inputId, countId, errId) {
+    const inp = document.getElementById(inputId);
+    const cnt = document.getElementById(countId);
+    const err = document.getElementById(errId);
+    if (!inp) return;
+    function check() {
+      const len = inp.value.length;
+      if (cnt) {
+        cnt.textContent = len + '/50';
+        cnt.classList.toggle('text-danger', len > 50);
+        cnt.classList.toggle('text-muted', len <= 50);
+      }
+      if (len > 50) {
+        inp.classList.add('is-invalid');
+        inp.setCustomValidity('Material name cannot exceed 50 characters.');
+        if (err) {
+          err.style.display = 'flex';
+          const txt = err.querySelector('.msg-text');
+          if (txt) txt.textContent = 'Material name limit is 50 characters (' + len + '/50).';
+        }
+      } else {
+        inp.classList.remove('is-invalid');
+        inp.setCustomValidity('');
+        if (err) err.style.display = 'none';
+      }
+    }
+    inp.addEventListener('input', check);
+    const form = inp.closest('form');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        check();
+        if (inp.value.length > 50) {
+          e.preventDefault();
+          inp.focus();
+        }
+      });
+    }
+    check();
+    inp._recheckLimit = check;
+  }
+
+  bindMatNameLimit('addMatName', 'addMatNameCount', 'addMatNameErr');
+  bindMatNameLimit('editMatName', 'editMatNameCount', 'editMatNameErr');
+
+  function bindCharLimit(inputId, countId, errId, maxLen, label) {
+    const inp = document.getElementById(inputId);
+    const cnt = document.getElementById(countId);
+    const err = document.getElementById(errId);
+    if (!inp) return;
+    function check() {
+      const len = inp.value.length;
+      if (cnt) {
+        cnt.textContent = len + '/' + maxLen;
+        cnt.classList.toggle('text-danger', len > maxLen);
+        cnt.classList.toggle('text-muted', len <= maxLen);
+      }
+      if (len > maxLen) {
+        inp.classList.add('is-invalid');
+        const msg = label + ' limit is ' + maxLen + ' characters (' + len + '/' + maxLen + ').';
+        inp.setCustomValidity(msg);
+        if (err) {
+          err.style.display = 'flex';
+          const txt = err.querySelector('.msg-text');
+          if (txt) txt.textContent = msg;
+        }
+      } else {
+        inp.classList.remove('is-invalid');
+        inp.setCustomValidity('');
+        if (err) err.style.display = 'none';
+      }
+    }
+    inp.addEventListener('input', check);
+    const form = inp.closest('form');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        check();
+        if (inp.value.length > maxLen) {
+          e.preventDefault();
+          inp.focus();
+        }
+      });
+    }
+    check();
+    inp._recheckLimit = check;
+  }
+
+  function bindBoundedNumber(inputId, errId, minVal, maxVal, label) {
+    const inp = document.getElementById(inputId);
+    const err = document.getElementById(errId);
+    if (!inp) return;
+    function check() {
+      const raw = inp.value.trim();
+      const num = Number(raw);
+      const invalid = raw === '' || !Number.isInteger(num) || num < minVal || num > maxVal;
+      if (invalid) {
+        inp.classList.add('is-invalid');
+        const msg = label + ' must be a whole number between ' + minVal.toLocaleString() + ' and ' + maxVal.toLocaleString() + '.';
+        inp.setCustomValidity(msg);
+        if (err) {
+          err.style.display = 'flex';
+          const txt = err.querySelector('.msg-text');
+          if (txt) txt.textContent = msg;
+        }
+      } else {
+        inp.classList.remove('is-invalid');
+        inp.setCustomValidity('');
+        if (err) err.style.display = 'none';
+      }
+    }
+    inp.addEventListener('input', check);
+    const form = inp.closest('form');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        check();
+        if (inp.validity.customError) {
+          e.preventDefault();
+          inp.focus();
+        }
+      });
+    }
+    inp._recheckBound = check;
+  }
+
+  bindCharLimit('addRewTitle', 'addRewTitleCount', 'addRewTitleErr', 100, 'Reward title');
+  bindCharLimit('editRewardTitle', 'editRewTitleCount', 'editRewTitleErr', 100, 'Reward title');
+  bindCharLimit('addRewPartner', 'addRewPartnerCount', 'addRewPartnerErr', 50, 'Provider name');
+  bindCharLimit('editRewardPartner', 'editRewPartnerCount', 'editRewPartnerErr', 50, 'Provider name');
+  bindBoundedNumber('addMatPoints', 'addMatPointsErr', 1, 100, 'Points');
+  bindBoundedNumber('editMatPoints', 'editMatPointsErr', 1, 100, 'Points');
+  bindBoundedNumber('addRewPoints', 'addRewPointsErr', 1, 10000, 'Points');
+  bindBoundedNumber('editRewardPoints', 'editRewPointsErr', 1, 10000, 'Points');
+  bindBoundedNumber('addRewStock', 'addRewStockErr', 0, 500, 'Stock');
+  bindBoundedNumber('editRewardStock', 'editRewStockErr', 0, 500, 'Stock');
+
   document.querySelectorAll('.edit-material-btn').forEach(btn => {
     btn.addEventListener('click', function() {
       closeParentDropdown(this);
       document.getElementById('editMatId').value = this.getAttribute('data-id');
-      document.getElementById('editMatName').value = this.getAttribute('data-name');
+      const editNameEl = document.getElementById('editMatName');
+      editNameEl.value = this.getAttribute('data-name');
+      if (editNameEl._recheckLimit) editNameEl._recheckLimit();
       document.getElementById('editMatCat').value = this.getAttribute('data-cat');
       document.getElementById('editMatPoints').value = this.getAttribute('data-points');
-      document.getElementById('editMatUnit').value = this.getAttribute('data-unit');
+      syncMaterialUnits(document.getElementById('editMatCat'), document.getElementById('editMatUnit'), this.getAttribute('data-unit'));
       const modalEl = document.getElementById('editMaterialModal');
       if (modalEl && typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -2561,17 +3548,77 @@ document.addEventListener('DOMContentLoaded', function() {
     btn.addEventListener('click', function() {
       closeParentDropdown(this);
       document.getElementById('editRewardId').value = this.getAttribute('data-id');
-      document.getElementById('editRewardTitle').value = this.getAttribute('data-title');
+      const editTitleEl = document.getElementById('editRewardTitle');
+      editTitleEl.value = this.getAttribute('data-title');
+      if (editTitleEl._recheckLimit) editTitleEl._recheckLimit();
       document.getElementById('editRewardCategory').value = this.getAttribute('data-category');
       document.getElementById('editRewardPoints').value = this.getAttribute('data-points');
       document.getElementById('editRewardStock').value = this.getAttribute('data-stock');
-      document.getElementById('editRewardPartner').value = this.getAttribute('data-partner');
+      const editPartnerEl = document.getElementById('editRewardPartner');
+      editPartnerEl.value = this.getAttribute('data-partner');
+      if (editPartnerEl._recheckLimit) editPartnerEl._recheckLimit();
       const modalEl = document.getElementById('editRewardModal');
       if (modalEl && typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
       }
     });
   });
+
+  const stnCityEl = document.getElementById('addStationCity');
+  const stnBrgyEl = document.getElementById('addStationBrgy');
+  if (stnCityEl && stnBrgyEl) {
+    const PSGC_BATANGAS_CITIES = 'https://psgc.gitlab.io/api/provinces/041000000/cities-municipalities/';
+    const normCityName = n => (n === 'City of Lipa' ? 'Lipa City' : n);
+    function loadStationBrgys(cityCode, defaultBrgy) {
+      if (!cityCode) return;
+      stnBrgyEl.innerHTML = '<option value="Pinagkawitan">Loading barangays...</option>';
+      fetch('https://psgc.gitlab.io/api/cities-municipalities/' + cityCode + '/barangays/')
+        .then(r => r.json())
+        .then(list => {
+          list.sort((a, b) => a.name.localeCompare(b.name));
+          stnBrgyEl.innerHTML = '';
+          list.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.name;
+            opt.textContent = item.name;
+            stnBrgyEl.appendChild(opt);
+          });
+          if (defaultBrgy) {
+            const hit = Array.from(stnBrgyEl.options).find(o => o.value.toLowerCase() === defaultBrgy.toLowerCase());
+            if (hit) stnBrgyEl.value = hit.value;
+          }
+        })
+        .catch(() => {
+          stnBrgyEl.innerHTML = '<option value="Pinagkawitan" selected>Pinagkawitan</option>';
+        });
+    }
+    fetch(PSGC_BATANGAS_CITIES)
+      .then(r => r.json())
+      .then(list => {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+        stnCityEl.innerHTML = '';
+        let lipaCode = '';
+        list.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = normCityName(item.name);
+          opt.textContent = normCityName(item.name);
+          opt.dataset.code = item.code;
+          if (opt.value.toLowerCase() === 'lipa city') lipaCode = item.code;
+          stnCityEl.appendChild(opt);
+        });
+        stnCityEl.value = 'Lipa City';
+        if (lipaCode) loadStationBrgys(lipaCode, 'Pinagkawitan');
+      })
+      .catch(() => {
+        stnCityEl.innerHTML = '<option value="Lipa City" selected>Lipa City</option>';
+        stnBrgyEl.innerHTML = '<option value="Pinagkawitan" selected>Pinagkawitan</option>';
+      });
+    stnCityEl.addEventListener('change', function() {
+      const sel = stnCityEl.options[stnCityEl.selectedIndex];
+      const code = sel ? sel.dataset.code : '';
+      loadStationBrgys(code, stnCityEl.value.toLowerCase() === 'lipa city' ? 'Pinagkawitan' : '');
+    });
+  }
 
   document.querySelectorAll('.edit-station-btn').forEach(btn => {
     btn.addEventListener('click', function() {
@@ -2639,12 +3686,409 @@ document.addEventListener('DOMContentLoaded', function() {
     staffPw.addEventListener('input', validateStaffPw);
     staffConfirmPw.addEventListener('input', validateStaffPw);
   }
+  const metricsKgCanvas = document.getElementById('metricsKgBarChart');
+  const metricsEvalCanvas = document.getElementById('metricsEvalBarChart');
+  if (typeof Chart !== 'undefined' && (metricsKgCanvas || metricsEvalCanvas)) {
+    const metricsChartData = {{ metrics_audit.charts|tojson }};
+
+    if (metricsKgCanvas) {
+      const groupedCfg = metricsChartData.grouped_kg;
+      const periodLbl = document.getElementById('metricsKgPeriodLabel');
+      const interpEl = document.getElementById('metricsKgInterpretation');
+      const ptsBadge = document.getElementById('metricsPtsScopeBadge');
+      const ptsCanvas = document.getElementById('metricsPtsBarChart');
+
+      function toChartDatasets(slice) {
+        return slice.datasets.map(ds => ({
+          label: ds.label,
+          data: ds.data,
+          backgroundColor: ds.color,
+          borderRadius: 6,
+          maxBarThickness: 38
+        }));
+      }
+
+      const kgChart = new Chart(metricsKgCanvas, {
+        type: 'bar',
+        data: {
+          labels: groupedCfg.monthly.labels,
+          datasets: toChartDatasets(groupedCfg.monthly)
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10 } },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y + ' kg';
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, title: { display: true, text: 'kg' }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      const ptsChart = ptsCanvas ? new Chart(ptsCanvas, {
+        type: 'bar',
+        data: {
+          labels: groupedCfg.monthly.labels,
+          datasets: [{
+            label: 'EcoPoints Awarded',
+            data: groupedCfg.monthly.points,
+            backgroundColor: '#ff6b00',
+            borderRadius: 6,
+            maxBarThickness: 48
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, title: { display: true, text: 'pts' }, grid: { color: '#f1f5f9' } }
+          }
+        }
+      }) : null;
+
+      const rangeSelect = document.getElementById('metricsKgRangeSelect');
+      const startInput = document.getElementById('metricsKgStartInput');
+      let activeKgPeriod = 'monthly';
+      const nowD = new Date();
+      const maxDay = String(nowD.getFullYear()) + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+      const maxMon = maxDay.slice(0, 7);
+      const maxYr = maxDay.slice(0, 4);
+
+      function fmtDmy(lbl) {
+        if (!lbl) return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(lbl)) {
+          const p = lbl.split('-');
+          return p[2] + '/' + p[1] + '/' + p[0];
+        }
+        if (/^\d{4}-\d{2}$/.test(lbl)) {
+          const p = lbl.split('-');
+          return p[1] + '/' + p[0];
+        }
+        return lbl;
+      }
+
+      const rangeOptionsByPeriod = {
+        daily: [
+          { value: 'all', label: 'All Days' },
+          { value: '5', label: '1–5 Days' },
+          { value: '7', label: '1–7 Days' },
+          { value: '10', label: '1–10 Days' }
+        ],
+        monthly: [
+          { value: 'all', label: 'All Months' },
+          { value: '1', label: '1 Month' },
+          { value: '3', label: '1–3 Months' },
+          { value: '6', label: '1–6 Months' }
+        ],
+        yearly: [
+          { value: 'all', label: 'All Years' },
+          { value: '1', label: '1 Year' },
+          { value: '3', label: '1–3 Years' }
+        ]
+      };
+
+      function syncRangeSelect(periodKey) {
+        if (rangeSelect) {
+          const opts = rangeOptionsByPeriod[periodKey] || rangeOptionsByPeriod.monthly;
+          rangeSelect.innerHTML = '';
+          opts.forEach(o => {
+            const opt = document.createElement('option');
+            opt.value = o.value;
+            opt.textContent = o.label;
+            rangeSelect.appendChild(opt);
+          });
+          rangeSelect.value = 'all';
+        }
+        if (startInput) {
+          const base = groupedCfg[periodKey] || groupedCfg.monthly;
+          const firstLbl = base.labels.length ? base.labels[0] : '';
+          if (periodKey === 'daily') {
+            startInput.type = 'date';
+            startInput.max = maxDay;
+            startInput.value = firstLbl || maxDay;
+          } else if (periodKey === 'monthly') {
+            startInput.type = 'month';
+            startInput.max = maxMon;
+            startInput.value = firstLbl || maxMon;
+          } else {
+            startInput.type = 'number';
+            startInput.min = '2020';
+            startInput.max = maxYr;
+            startInput.value = firstLbl || maxYr;
+          }
+        }
+      }
+
+      function applyKgSlice(periodKey, rangeVal, startVal) {
+        const base = groupedCfg[periodKey] || groupedCfg.monthly;
+        let filteredIdx = base.labels.map((_, i) => i);
+        if (startVal) {
+          filteredIdx = filteredIdx.filter(i => base.labels[i] >= String(startVal));
+        }
+        const n = (rangeVal && rangeVal !== 'all') ? Math.max(1, parseInt(rangeVal, 10) || filteredIdx.length) : filteredIdx.length;
+        const pickedIdx = startVal ? filteredIdx.slice(0, n) : filteredIdx.slice(Math.max(0, filteredIdx.length - n));
+        const slicedLabels = pickedIdx.map(i => base.labels[i]);
+        const slicedPoints = pickedIdx.map(i => base.points[i]);
+        const slicedDatasets = base.datasets.map(ds => ({
+          label: ds.label,
+          data: pickedIdx.map(i => ds.data[i]),
+          color: ds.color
+        }));
+        const cap = periodKey.charAt(0).toUpperCase() + periodKey.slice(1);
+        const rangeText = (rangeVal && rangeVal !== 'all') ? ('1–' + n) : 'All';
+        const startText = startVal ? (' from ' + fmtDmy(String(startVal))) : '';
+        kgChart.data.labels = slicedLabels.map(fmtDmy);
+        kgChart.data.datasets = toChartDatasets({ datasets: slicedDatasets });
+        kgChart.update();
+        if (ptsChart) {
+          ptsChart.data.labels = slicedLabels.map(fmtDmy);
+          ptsChart.data.datasets[0].data = slicedPoints;
+          ptsChart.update();
+        }
+        if (periodLbl) {
+          periodLbl.textContent = cap + ' totals (' + rangeText + startText + ') converted to estimated kilograms (kg)';
+        }
+        if (ptsBadge) {
+          ptsBadge.textContent = cap + ' · ' + rangeText;
+        }
+        if (interpEl) {
+          const periodTotals = slicedLabels.map((_, i) => slicedDatasets.reduce((sum, ds) => sum + (Number(ds.data[i]) || 0), 0));
+          if (periodTotals.length >= 2) {
+            const maxVal = Math.max(...periodTotals);
+            const minVal = Math.min(...periodTotals);
+            const maxLbl = fmtDmy(slicedLabels[periodTotals.indexOf(maxVal)]);
+            const minLbl = fmtDmy(slicedLabels[periodTotals.indexOf(minVal)]);
+            interpEl.textContent = 'Highest collection: ' + maxLbl + ' (' + maxVal.toFixed(2) + ' kg). Lowest collection: ' + minLbl + ' (' + minVal.toFixed(2) + ' kg). Focus campaigns and pickup schedules around lower periods.';
+          } else if (periodTotals.length === 1) {
+            interpEl.textContent = 'Single period shown (' + fmtDmy(slicedLabels[0]) + ': ' + periodTotals[0].toFixed(2) + ' kg). Select a wider range to compare increases or decreases.';
+          } else {
+            interpEl.textContent = 'No collection records logged starting from this date.';
+          }
+        }
+      }
+
+      document.querySelectorAll('.metrics-kg-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.metrics-kg-btn').forEach(b => {
+            b.classList.remove('btn-success', 'active');
+            b.classList.add('btn-outline-success');
+          });
+          this.classList.add('btn-success', 'active');
+          this.classList.remove('btn-outline-success');
+          activeKgPeriod = this.getAttribute('data-period');
+          syncRangeSelect(activeKgPeriod);
+          applyKgSlice(activeKgPeriod, 'all', startInput ? startInput.value : '');
+        });
+      });
+
+      if (rangeSelect) {
+        rangeSelect.addEventListener('change', function() {
+          applyKgSlice(activeKgPeriod, this.value, startInput ? startInput.value : '');
+        });
+      }
+
+      if (startInput) {
+        startInput.addEventListener('change', function() {
+          if (this.max && this.value && this.value > this.max) this.value = this.max;
+          applyKgSlice(activeKgPeriod, rangeSelect ? rangeSelect.value : 'all', this.value);
+        });
+      }
+
+      syncRangeSelect('monthly');
+      applyKgSlice('monthly', 'all', startInput ? startInput.value : '');
+    }
+
+    if (metricsEvalCanvas) {
+      let currentMetric = 'rmse';
+      let currentScope = 'overall';
+      const titleEl = document.getElementById('metricsEvalChartTitle');
+
+      const evalChart = new Chart(metricsEvalCanvas, {
+        type: 'bar',
+        data: { labels: [], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'start' }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      function renderEvalChart() {
+        const mLabel = currentMetric.toUpperCase();
+        const suffix = currentMetric === 'mape' ? ' (%)' : '';
+        if (titleEl) {
+          titleEl.textContent = 'Forecast Error Comparison — ' + mLabel + suffix + ' (Lower is Better)';
+        }
+        if (currentScope === 'overall') {
+          const ov = metricsChartData.forecast_overall;
+          evalChart.data.labels = ['Naive Persistence', '7-Day Rolling Mean', 'Linear Regression'];
+          evalChart.data.datasets = [{
+            label: mLabel + suffix,
+            data: [ov.persistence[currentMetric], ov.rolling7[currentMetric], ov.linear[currentMetric]],
+            backgroundColor: ['#64748b', '#0d6efd', '#198754'],
+            borderRadius: 6,
+            maxBarThickness: 72
+          }];
+        } else {
+          const pz = metricsChartData.forecast_per_zone;
+          const labels = pz.labels.length ? pz.labels : ['No Zones Yet'];
+          const zData = pz[currentMetric];
+          evalChart.data.labels = labels;
+          evalChart.data.datasets = [
+            { label: 'Naive Persistence', data: pz.labels.length ? zData.persistence : [0], backgroundColor: '#64748b', borderRadius: 4 },
+            { label: '7-Day Rolling Mean', data: pz.labels.length ? zData.rolling7 : [0], backgroundColor: '#0d6efd', borderRadius: 4 },
+            { label: 'Linear Regression', data: pz.labels.length ? zData.linear : [0], backgroundColor: '#198754', borderRadius: 4 }
+          ];
+        }
+        evalChart.update();
+      }
+
+      renderEvalChart();
+
+      document.querySelectorAll('.metrics-err-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.metrics-err-btn').forEach(b => {
+            b.classList.remove('btn-success', 'active');
+            b.classList.add('btn-outline-success');
+          });
+          this.classList.add('btn-success', 'active');
+          this.classList.remove('btn-outline-success');
+          currentMetric = this.getAttribute('data-metric');
+          renderEvalChart();
+        });
+      });
+
+      document.querySelectorAll('.metrics-scope-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.metrics-scope-btn').forEach(b => {
+            b.classList.remove('btn-forest', 'active');
+            b.classList.add('btn-outline-secondary');
+          });
+          this.classList.add('btn-forest', 'active');
+          this.classList.remove('btn-outline-secondary');
+          currentScope = this.getAttribute('data-scope');
+          renderEvalChart();
+        });
+      });
+    }
+  }
 });
 </script>
 <script src="https://cdn.datatables.net/v/dt/dt-3.1.5/datatables.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   if (typeof DataTable === 'undefined') return;
+
+  document.querySelectorAll('.js-period-filter-form').forEach(function(formEl) {
+    const modeEl = formEl.querySelector('.js-period-mode');
+    const valEl = formEl.querySelector('.js-period-val');
+    if (!modeEl || !valEl) return;
+    const nowInit = new Date();
+    const initY = String(nowInit.getFullYear());
+    const initM = String(nowInit.getMonth() + 1).padStart(2, '0');
+    const initD = String(nowInit.getDate()).padStart(2, '0');
+    if (modeEl.value === 'daily') valEl.max = initY + '-' + initM + '-' + initD;
+    if (modeEl.value === 'monthly') valEl.max = initY + '-' + initM;
+    if (modeEl.value === 'yearly') valEl.max = initY;
+    modeEl.addEventListener('change', function() {
+      const m = this.value;
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      if (m === 'all') {
+        valEl.classList.add('d-none');
+        valEl.value = '';
+        valEl.removeAttribute('max');
+      } else if (m === 'daily') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'date';
+        valEl.max = yyyy + '-' + mm + '-' + dd;
+        valEl.value = yyyy + '-' + mm + '-' + dd;
+      } else if (m === 'monthly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'month';
+        valEl.max = yyyy + '-' + mm;
+        valEl.value = yyyy + '-' + mm;
+      } else if (m === 'yearly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'number';
+        valEl.max = yyyy;
+        valEl.value = yyyy;
+      }
+      formEl.submit();
+    });
+    valEl.addEventListener('change', function() {
+      if (this.max && this.value && this.value > this.max) {
+        this.value = this.max;
+      }
+      if (this.value) formEl.submit();
+    });
+  });
+
+  const rptMode = document.getElementById('reportPeriodMode');
+  const rptVal = document.getElementById('reportPeriodVal');
+  const rptForm = document.getElementById('reportPeriodForm');
+  if (rptMode && rptVal) {
+    const nowInit = new Date();
+    const initY = String(nowInit.getFullYear());
+    const initM = String(nowInit.getMonth() + 1).padStart(2, '0');
+    const initD = String(nowInit.getDate()).padStart(2, '0');
+    if (rptMode.value === 'daily') rptVal.max = initY + '-' + initM + '-' + initD;
+    if (rptMode.value === 'monthly') rptVal.max = initY + '-' + initM;
+    if (rptMode.value === 'yearly') rptVal.max = initY;
+    rptMode.addEventListener('change', function() {
+      const m = this.value;
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      if (m === 'all') {
+        rptVal.classList.add('d-none');
+        rptVal.value = '';
+        rptVal.removeAttribute('max');
+      } else if (m === 'daily') {
+        rptVal.classList.remove('d-none');
+        rptVal.type = 'date';
+        rptVal.max = yyyy + '-' + mm + '-' + dd;
+        rptVal.value = yyyy + '-' + mm + '-' + dd;
+      } else if (m === 'monthly') {
+        rptVal.classList.remove('d-none');
+        rptVal.type = 'month';
+        rptVal.max = yyyy + '-' + mm;
+        rptVal.value = yyyy + '-' + mm;
+      } else if (m === 'yearly') {
+        rptVal.classList.remove('d-none');
+        rptVal.type = 'number';
+        rptVal.max = yyyy;
+        rptVal.value = yyyy;
+      }
+      if (rptForm) rptForm.submit();
+    });
+    rptVal.addEventListener('change', function() {
+      if (this.max && this.value && this.value > this.max) {
+        this.value = this.max;
+      }
+      if (rptForm && this.value) rptForm.submit();
+    });
+  }
 
   function mountToolbarBtns(tableEl, btnsId) {
     const btns = document.getElementById(btnsId);
@@ -2657,33 +4101,134 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   const adminResidentsEl = document.getElementById('adminResidentsTable');
-  if (adminResidentsEl) {
-    new DataTable('#adminResidentsTable', {
-      pageLength: 10,
-      lengthMenu: [10, 20, 50, 100],
-      columnDefs: [{ orderable: false, targets: -1 }],
-      language: {
-        search: '',
-        searchPlaceholder: 'Search residents...',
-        emptyTable: 'No registered residents yet.'
-      }
-    });
-  }
+    if (adminResidentsEl) {
+      adminResidentsEl.classList.add('display', 'stripe', 'hover');
+      new DataTable('#adminResidentsTable', {
+        pageLength: 10,
+        lengthMenu: [10, 25, 50, 100],
+        columnDefs: [{ orderable: false, targets: -1 }],
+        language: {
+          searchPlaceholder: 'Search residents...',
+          emptyTable: 'No registered residents yet.'
+        }
+      });
+      mountToolbarBtns(adminResidentsEl, 'adminResidentsToolbarBtns');
+    }
 
   const adminStaffEl = document.getElementById('adminStaffTable');
   if (adminStaffEl) {
+    adminStaffEl.classList.add('display', 'stripe', 'hover');
     new DataTable('#adminStaffTable', {
       pageLength: 10,
-      lengthMenu: [10, 20, 50, 100],
+      lengthMenu: [10, 25, 50, 100],
       columnDefs: [{ orderable: false, targets: -1 }],
       language: {
-        search: '',
-        searchPlaceholder: 'Search staff...',
+        searchPlaceholder: 'Search staff accounts...',
         emptyTable: 'No staff accounts yet.'
       }
     });
     mountToolbarBtns(adminStaffEl, 'adminStaffToolbarBtns');
   }
+
+  const extraAdminTables = [
+    { id: 'adminMaterialsTable', empty: 'No materials configured yet.', placeholder: 'Search materials...', noSortLast: true },
+    { id: 'adminRewardsTable', empty: 'No rewards configured yet.', placeholder: 'Search rewards...', noSortLast: true },
+    { id: 'adminMonitoringTable', empty: 'No recycling transactions yet.', placeholder: 'Search', noSortLast: false },
+    { id: 'assignedStationsTable', empty: 'No stations registered yet.', placeholder: 'Search stations...', noSortLast: true },
+    { id: 'adminTopRecyclersTable', empty: 'No recyclers yet.', placeholder: 'Search recyclers...', noSortLast: false },
+    { id: 'adminHandlingAuditTable', empty: 'No handling audit events yet.', placeholder: 'Search audit logs...', noSortLast: false }
+  ];
+  const adminDashRecentEl = document.getElementById('adminDashRecentTable');
+  if (adminDashRecentEl && !adminDashRecentEl.querySelector('tbody td[colspan]')) {
+    adminDashRecentEl.classList.add('display', 'stripe', 'hover');
+    new DataTable('#adminDashRecentTable', {
+      paging: false,
+      searching: false,
+      info: false,
+      lengthChange: false,
+      order: [],
+      language: {
+        emptyTable: 'No recent activities yet.'
+      }
+    });
+  }
+  const adminToolbarMap = {
+    adminMaterialsTable: 'adminMaterialsToolbarBtns',
+    adminRewardsTable: 'adminRewardsToolbarBtns',
+    adminMonitoringTable: 'adminMonitoringToolbarBtns',
+    adminHandlingAuditTable: 'adminHandlingToolbarBtns'
+  };
+  extraAdminTables.forEach(function(cfg) {
+    const el = document.getElementById(cfg.id);
+    if (!el) return;
+    const btnsId = adminToolbarMap[cfg.id];
+    const btns = btnsId ? document.getElementById(btnsId) : null;
+    if (el.querySelector('tbody td[colspan]')) {
+      if (btns && btns.parentElement && btns.parentElement.classList.contains('d-none')) {
+        btns.parentElement.classList.remove('d-none');
+        btns.parentElement.classList.add('d-flex', 'justify-content-end', 'mb-3');
+      }
+      return;
+    }
+    el.classList.add('display', 'stripe', 'hover');
+    const opts = {
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      language: {
+        searchPlaceholder: cfg.placeholder || 'Search...',
+        emptyTable: cfg.empty
+      }
+    };
+    if (cfg.noSortLast) {
+      opts.columnDefs = [{ orderable: false, targets: -1 }];
+    }
+    new DataTable('#' + cfg.id, opts);
+    if (btns) mountToolbarBtns(el, btnsId);
+  });
+
+  document.querySelectorAll('table').forEach(function(tbl) {
+    if (tbl.classList.contains('dataTable') || tbl.closest('.dt-container')) return;
+    if (!tbl.querySelector('thead') || !tbl.querySelector('tbody')) return;
+    if (tbl.querySelector('tbody td[colspan]')) return;
+    tbl.classList.add('display', 'stripe', 'hover');
+    new DataTable(tbl, {
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      language: { searchPlaceholder: 'Search records...', emptyTable: 'No records available.' }
+    });
+  });
+  document.querySelectorAll('.dt-container').forEach(function(c) {
+    const inp = c.querySelector('.dt-search input.dt-input');
+    if (inp && !inp.getAttribute('placeholder')) inp.setAttribute('placeholder', 'Search...');
+    if (c.querySelector('.eco-dt-pill')) return;
+    const row = c.querySelector('.dt-layout-row:first-child');
+    const search = row ? row.querySelector('.dt-search') : null;
+    const length = row ? row.querySelector('.dt-length') : null;
+    const start = row ? row.querySelector('.dt-layout-start') : null;
+    if (row && search && length && start) {
+      const pill = document.createElement('div');
+      pill.className = 'eco-dt-pill';
+      pill.appendChild(search);
+      pill.appendChild(length);
+      start.appendChild(pill);
+    }
+  });
+  const auditNavBtns = document.querySelectorAll('.js-audit-nav-btn');
+  auditNavBtns.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      const targetId = this.getAttribute('data-target');
+      const targetEl = targetId ? document.getElementById(targetId) : null;
+      if (!targetEl) return;
+      e.preventDefault();
+      auditNavBtns.forEach(function(b) {
+        b.classList.remove('btn-success');
+        b.classList.add('btn-light', 'text-dark');
+      });
+      this.classList.remove('btn-light', 'text-dark');
+      this.classList.add('btn-success');
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 });
 </script>
 </body>

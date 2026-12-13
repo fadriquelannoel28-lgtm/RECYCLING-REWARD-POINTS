@@ -262,12 +262,12 @@
                   <div class="col-12 col-sm-6">
                     <div class="messenger-field-group" id="vProvinceGroup">
                       <label class="form-label small fw-semibold" for="vProvince">Province <span class="text-danger">*</span></label>
-                      <select class="form-select form-select-lg fs-6" id="vProvince" name="province" required>
-                        <option value="" disabled selected>Loading provinces...</option>
+                      <select class="form-select form-select-lg fs-6 bg-light" id="vProvince" name="province" required>
+                        <option value="Batangas" selected>Batangas</option>
                       </select>
                       <div class="messenger-error-msg" style="display: none;">
                         <i class="bi bi-exclamation-circle"></i>
-                        <span class="msg-text">Please select your Province.</span>
+                        <span class="msg-text">Only Batangas is accepted.</span>
                       </div>
                     </div>
                   </div>
@@ -277,24 +277,25 @@
                   <div class="col-12 col-sm-6">
                     <div class="messenger-field-group" id="vCityGroup">
                       <label class="form-label small fw-semibold" for="vCity">City / Municipality <span class="text-danger">*</span></label>
-                      <select class="form-select form-select-lg fs-6" id="vCity" name="city" required disabled>
-                        <option value="" disabled selected>Select Province first</option>
+                      <select class="form-select form-select-lg fs-6 bg-light" id="vCity" name="city" required>
+                        <option value="Lipa City" selected>Lipa City</option>
                       </select>
                       <div class="messenger-error-msg" style="display: none;">
                         <i class="bi bi-exclamation-circle"></i>
-                        <span class="msg-text">Please select your City / Municipality.</span>
+                        <span class="msg-text">Only Lipa City is accepted.</span>
                       </div>
                     </div>
                   </div>
                   <div class="col-12 col-sm-6">
                     <div class="messenger-field-group" id="vBarangayGroup">
                       <label class="form-label small fw-semibold" for="vBarangay">Barangay <span class="text-danger">*</span></label>
-                      <select class="form-select form-select-lg fs-6" id="vBarangay" name="barangay" required disabled>
-                        <option value="" disabled selected>Select City / Municipality first</option>
+                      <select class="form-select form-select-lg fs-6 bg-light" id="vBarangay" name="barangay" required>
+                        <option value="Pinagkawitan" selected>Pinagkawitan</option>
                       </select>
+                      <div class="form-text small text-success"><i class="bi bi-geo-alt-fill me-1"></i>Restricted to Barangay Pinagkawitan, Lipa City residents only.</div>
                       <div class="messenger-error-msg" style="display: none;">
                         <i class="bi bi-exclamation-circle"></i>
-                        <span class="msg-text">Please select your Barangay.</span>
+                        <span class="msg-text">Only Barangay Pinagkawitan is accepted.</span>
                       </div>
                     </div>
                   </div>
@@ -1411,137 +1412,54 @@
       selectEl.disabled = disabled;
     }
 
-    function applyLocationFallback() {
-      resetSelect(provSelect, 'Select Province', false);
-      const pOpt = document.createElement('option');
-      pOpt.value = 'Batangas';
-      pOpt.textContent = 'Batangas';
-      pOpt.dataset.code = '041000000';
-      provSelect.appendChild(pOpt);
-      provSelect.value = savedProvince || 'Batangas';
+    const stationLocations = {{ station_locations|tojson }};
 
-      resetSelect(citySelect, 'Select City / Municipality', false);
-      const cOpt = document.createElement('option');
-      cOpt.value = 'City of Lipa';
-      cOpt.textContent = 'City of Lipa';
-      cOpt.dataset.code = '041014000';
-      citySelect.appendChild(cOpt);
-      citySelect.value = savedCity || 'City of Lipa';
-
-      resetSelect(brgySelect, 'Select your Barangay', false);
-      fallbackBarangays.forEach(name => {
-        const bOpt = document.createElement('option');
-        bOpt.value = name;
-        bOpt.textContent = name;
-        brgySelect.appendChild(bOpt);
+    function populateStationBarangays(cityName, preferredBrgy) {
+      const list = stationLocations[cityName] || [];
+      brgySelect.innerHTML = '';
+      list.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        brgySelect.appendChild(opt);
       });
-      if (savedBarangay) {
-        brgySelect.value = savedBarangay;
+      if (preferredBrgy && list.some(b => b.toLowerCase() === preferredBrgy.toLowerCase())) {
+        const hit = list.find(b => b.toLowerCase() === preferredBrgy.toLowerCase());
+        brgySelect.value = hit;
+      } else if (list.length > 0) {
+        brgySelect.value = list[0];
       }
+      brgySelect.disabled = false;
     }
 
-    async function loadBarangays(cityCode, preselectBrgy = '') {
-      resetSelect(brgySelect, 'Loading barangays...', true);
-      if (!cityCode) return;
-      try {
-        const res = await fetch(`${PSGC_BASE}/cities-municipalities/${cityCode}/barangays/`);
-        if (!res.ok) throw new Error('PSGC error');
-        const list = await res.json();
-        list.sort((a, b) => a.name.localeCompare(b.name));
-        resetSelect(brgySelect, 'Select your Barangay', false);
-        list.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item.name;
-          opt.textContent = item.name;
-          brgySelect.appendChild(opt);
-        });
-        if (preselectBrgy) {
-          const match = Array.from(brgySelect.options).find(o => o.value.toLowerCase() === preselectBrgy.toLowerCase());
-          if (match) brgySelect.value = match.value;
-        }
-      } catch (err) {
-        applyLocationFallback();
-      }
-    }
+    function applyLocationFallback() {
+      provSelect.innerHTML = '<option value="Batangas" selected>Batangas</option>';
+      provSelect.value = 'Batangas';
+      provSelect.disabled = false;
 
-    async function loadCities(provCode, isRegion = false, preselectCity = '', preselectBrgy = '') {
-      resetSelect(citySelect, 'Loading cities / municipalities...', true);
-      resetSelect(brgySelect, 'Select City / Municipality first', true);
-      if (!provCode) return;
-      try {
-        const url = isRegion
-          ? `${PSGC_BASE}/regions/${provCode}/cities-municipalities/`
-          : `${PSGC_BASE}/provinces/${provCode}/cities-municipalities/`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('PSGC error');
-        const list = await res.json();
-        list.sort((a, b) => a.name.localeCompare(b.name));
-        resetSelect(citySelect, 'Select City / Municipality', false);
-        list.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item.name;
-          opt.textContent = item.name;
-          opt.dataset.code = item.code;
-          citySelect.appendChild(opt);
-        });
-        if (preselectCity) {
-          const match = Array.from(citySelect.options).find(o => o.value.toLowerCase() === preselectCity.toLowerCase());
-          if (match) {
-            citySelect.value = match.value;
-            await loadBarangays(match.dataset.code, preselectBrgy);
-          }
-        }
-      } catch (err) {
-        applyLocationFallback();
-      }
-    }
+      const cities = Object.keys(stationLocations);
+      citySelect.innerHTML = '';
+      cities.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        citySelect.appendChild(opt);
+      });
+      const defaultCity = (savedCity && cities.includes(savedCity)) ? savedCity : (cities.includes('Lipa City') ? 'Lipa City' : (cities[0] || 'Lipa City'));
+      citySelect.value = defaultCity;
+      citySelect.disabled = false;
+      populateStationBarangays(defaultCity, savedBarangay);
 
-    async function loadProvinces() {
-      resetSelect(provSelect, 'Loading provinces...', true);
-      try {
-        const res = await fetch(`${PSGC_BASE}/provinces/`);
-        if (!res.ok) throw new Error('PSGC error');
-        const list = await res.json();
-        list.push({ code: '130000000', name: 'Metro Manila (NCR)', isRegion: true });
-        list.sort((a, b) => a.name.localeCompare(b.name));
-        resetSelect(provSelect, 'Select Province', false);
-        list.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item.name;
-          opt.textContent = item.name;
-          opt.dataset.code = item.code;
-          if (item.isRegion) opt.dataset.region = 'true';
-          provSelect.appendChild(opt);
-        });
-        if (savedProvince) {
-          const match = Array.from(provSelect.options).find(o => o.value.toLowerCase() === savedProvince.toLowerCase());
-          if (match) {
-            provSelect.value = match.value;
-            await loadCities(match.dataset.code, match.dataset.region === 'true', savedCity, savedBarangay);
-          }
-        }
-      } catch (err) {
-        applyLocationFallback();
-      }
-    }
-
-    provSelect.addEventListener('change', function() {
-      const selected = provSelect.options[provSelect.selectedIndex];
-      const code = selected ? selected.dataset.code : '';
-      const isRegion = selected ? selected.dataset.region === 'true' : false;
-      loadCities(code, isRegion);
-    });
-
-    citySelect.addEventListener('change', function() {
-      const selected = citySelect.options[citySelect.selectedIndex];
-      const code = selected ? selected.dataset.code : '';
-      if (selected && selected.value === 'City of Lipa' && zipInput && !zipInput.value.trim()) {
+      if (zipInput && !zipInput.value) {
         zipInput.value = '4217';
       }
-      loadBarangays(code);
+    }
+
+    citySelect.addEventListener('change', function() {
+      populateStationBarangays(this.value, '');
     });
 
-    loadProvinces();
+    applyLocationFallback();
     initFaceCamera();
 
     window.addEventListener('beforeunload', stopCameraStream);

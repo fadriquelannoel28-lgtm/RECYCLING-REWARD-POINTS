@@ -60,10 +60,22 @@ def _get_styles():
         'sig_text': ParagraphStyle('SText', parent=base, fontName='Helvetica', fontSize=9, leading=13, textColor=colors.HexColor('#334155')),
     }
 
-def generate_participation_report_pdf(barangay=None):
+def _resolve_period_filter(period, period_val):
+    p = (period or 'all').strip().lower()
+    v = (period_val or '').strip()
+    if p == 'daily' and len(v) >= 10:
+        return v[:10], f"Daily: {v[:10]}"
+    if p == 'monthly' and len(v) >= 7:
+        return v[:7], f"Monthly: {v[:7]}"
+    if p == 'yearly' and len(v) >= 4:
+        return v[:4], f"Yearly: {v[:4]}"
+    return '', 'All recorded transactions'
+
+def generate_participation_report_pdf(barangay=None, period='all', period_val=''):
     conn = get_db()
     cur = conn.cursor()
     brgy_filter, meta_lbl, footer_lbl = _resolve_barangay_label(cur, barangay)
+    period_prefix, period_lbl = _resolve_period_filter(period, period_val)
     if brgy_filter:
         all_txs = [dict(r) for r in cur.execute("""
             SELECT t.* FROM transactions t
@@ -90,6 +102,10 @@ def generate_participation_report_pdf(barangay=None):
         all_redemptions = [dict(r) for r in cur.execute("SELECT * FROM redemptions").fetchall()]
     conn.close()
 
+    if period_prefix:
+        all_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(period_prefix)]
+        all_redemptions = [r for r in all_redemptions if str(r.get('created_at', '')).startswith(period_prefix)]
+
     total_points = sum(int(t.get('points_earned', 0)) for t in all_txs)
 
     buf = io.BytesIO()
@@ -98,7 +114,7 @@ def generate_participation_report_pdf(barangay=None):
 
     story = []
 
-    header_table = Table([[Paragraph('<font color="#0d462b">&#9632;</font>  EcoCoins', st['title_left']), Paragraph('BARANGAY ENVIRONMENTAL REPORT', st['badge_right'])]], colWidths=[315.27, 200])
+    header_table = Table([[Paragraph('<font color="#0d462b">&#9632;</font>  EcoCoins', st['title_left']), Paragraph('COMMUNITY PARTICIPATION REPORT', st['badge_right'])]], colWidths=[305.27, 210])
     header_table.setStyle(TableStyle([
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('LEFTPADDING', (0, 0), (-1, -1), 0),
@@ -109,9 +125,9 @@ def generate_participation_report_pdf(barangay=None):
     story.append(header_table)
     story.append(Spacer(1, 22))
 
-    story.append(Paragraph('Barangay Recycling Reports', st['h1']))
+    story.append(Paragraph('Community Participation Report', st['h1']))
     story.append(Spacer(1, 4))
-    story.append(Paragraph('Official summary report for barangay environmental compliance.', st['sub']))
+    story.append(Paragraph(f'Official resident participation and engagement summary for {meta_lbl}.', st['sub']))
     story.append(Spacer(1, 16))
 
     now = datetime.now()
@@ -121,10 +137,10 @@ def generate_participation_report_pdf(barangay=None):
         [
             [Paragraph('Barangay', st['meta_label']), Paragraph(meta_lbl, st['meta_val'])],
             [Paragraph('Report generated', st['meta_label']), Paragraph(now_date, st['meta_val'])],
-            [Paragraph('Report type', st['meta_label']), Paragraph('Summary', st['meta_val'])],
+            [Paragraph('Report type', st['meta_label']), Paragraph('Participation Summary', st['meta_val'])],
         ],
         [
-            [Paragraph('Reporting period', st['meta_label']), Paragraph('All recorded transactions', st['meta_val'])],
+            [Paragraph('Reporting period', st['meta_label']), Paragraph(period_lbl, st['meta_val'])],
             [Paragraph('Prepared by', st['meta_label']), Paragraph('EcoCoins Administrator', st['meta_val'])],
             [Paragraph('Document', st['meta_label']), Paragraph('EC-RPT-001', st['meta_val'])],
         ]
@@ -188,10 +204,11 @@ def generate_participation_report_pdf(barangay=None):
     doc.build(story, onFirstPage=_make_footer(footer_lbl), onLaterPages=_make_footer(footer_lbl))
     return buf.getvalue()
 
-def generate_materials_report_pdf(barangay=None):
+def generate_materials_report_pdf(barangay=None, period='all', period_val=''):
     conn = get_db()
     cur = conn.cursor()
     brgy_filter, meta_lbl, footer_lbl = _resolve_barangay_label(cur, barangay)
+    period_prefix, period_lbl = _resolve_period_filter(period, period_val)
     if brgy_filter:
         all_txs = [dict(r) for r in cur.execute("""
             SELECT t.* FROM transactions t
@@ -201,6 +218,9 @@ def generate_materials_report_pdf(barangay=None):
     else:
         all_txs = [dict(r) for r in cur.execute("SELECT * FROM transactions").fetchall()]
     conn.close()
+
+    if period_prefix:
+        all_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(period_prefix)]
 
     mat_counts = {'Plastic Bottles': 0, 'Aluminum Cans': 0, 'Other Recyclables': 0}
     for t in all_txs:
@@ -219,7 +239,7 @@ def generate_materials_report_pdf(barangay=None):
 
     story = []
 
-    header_table = Table([[Paragraph('<font color="#0d462b">&#9632;</font>  EcoCoins', st['title_left']), Paragraph('BARANGAY ENVIRONMENTAL REPORT', st['badge_right'])]], colWidths=[315.27, 200])
+    header_table = Table([[Paragraph('<font color="#0d462b">&#9632;</font>  EcoCoins', st['title_left']), Paragraph('COLLECTED MATERIALS REPORT', st['badge_right'])]], colWidths=[305.27, 210])
     header_table.setStyle(TableStyle([
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('LEFTPADDING', (0, 0), (-1, -1), 0),
@@ -230,9 +250,9 @@ def generate_materials_report_pdf(barangay=None):
     story.append(header_table)
     story.append(Spacer(1, 22))
 
-    story.append(Paragraph('Barangay Recycling Reports', st['h1']))
+    story.append(Paragraph('Collected Materials Summary Report', st['h1']))
     story.append(Spacer(1, 4))
-    story.append(Paragraph('Official summary report for barangay environmental compliance.', st['sub']))
+    story.append(Paragraph(f'Official collected recyclable materials and landfill diversion summary for {meta_lbl}.', st['sub']))
     story.append(Spacer(1, 16))
 
     now = datetime.now()
@@ -242,10 +262,10 @@ def generate_materials_report_pdf(barangay=None):
         [
             [Paragraph('Barangay', st['meta_label']), Paragraph(meta_lbl, st['meta_val'])],
             [Paragraph('Report generated', st['meta_label']), Paragraph(now_date, st['meta_val'])],
-            [Paragraph('Report type', st['meta_label']), Paragraph('Summary', st['meta_val'])],
+            [Paragraph('Report type', st['meta_label']), Paragraph('Materials Summary', st['meta_val'])],
         ],
         [
-            [Paragraph('Reporting period', st['meta_label']), Paragraph('All recorded transactions', st['meta_val'])],
+            [Paragraph('Reporting period', st['meta_label']), Paragraph(period_lbl, st['meta_val'])],
             [Paragraph('Prepared by', st['meta_label']), Paragraph('EcoCoins Administrator', st['meta_val'])],
             [Paragraph('Document', st['meta_label']), Paragraph('EC-RPT-002', st['meta_val'])],
         ]
@@ -267,11 +287,16 @@ def generate_materials_report_pdf(barangay=None):
     story.append(Paragraph('1. Collected Materials Summary', st['sec_title']))
     story.append(Spacer(1, 10))
 
+    total_units = mat_counts['Plastic Bottles'] + mat_counts['Aluminum Cans'] + mat_counts['Other Recyclables']
+    diverted_kg = round((mat_counts['Plastic Bottles'] * 0.036) + (mat_counts['Aluminum Cans'] * 0.015) + (mat_counts['Other Recyclables'] * 0.215), 2)
+
     table_rows = [
         [Paragraph('Material category', st['th_left']), Paragraph('Collected quantity', st['th_right'])],
         [Paragraph('Plastic Bottles', st['td_left']), Paragraph(f"{mat_counts['Plastic Bottles']} pcs", st['td_right'])],
         [Paragraph('Aluminum Cans', st['td_left']), Paragraph(f"{mat_counts['Aluminum Cans']} pcs", st['td_right'])],
         [Paragraph('Other Recyclables', st['td_left']), Paragraph(f"{mat_counts['Other Recyclables']} pcs/kg", st['td_right'])],
+        [Paragraph('<b>Total Units Collected</b>', st['td_left']), Paragraph(f"<b>{total_units:,} units</b>", st['td_right'])],
+        [Paragraph('<b>Estimated Landfill Diversion</b>', st['td_left']), Paragraph(f"<b>~{diverted_kg} kg</b>", st['td_right'])],
     ]
     t_data = Table(table_rows, colWidths=[365.27, 150])
     t_data.setStyle(TableStyle([
@@ -286,7 +311,9 @@ def generate_materials_report_pdf(barangay=None):
         ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
     ]))
     story.append(t_data)
-    story.append(Spacer(1, 50))
+    story.append(Spacer(1, 10))
+    story.append(Paragraph('Measurement basis: Direct scale weight for kg-rated materials; per-unit estimates adapted from City of Seattle SPU General Measurement Standards and Reporting Guidelines (NRC / EPA NRMRL conversion factors: PET bottle 0.036 kg, aluminum can 0.015 kg, refillable glass bottle 0.215 kg).', st['sub']))
+    story.append(Spacer(1, 36))
 
     sig_data = [
         [Paragraph('Prepared by:', st['sig_text']), '', Paragraph('Reviewed / Approved by:', st['sig_text'])],

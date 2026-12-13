@@ -20,6 +20,22 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_db, sync_to_json, get_current_user, PaymentRequired
 from pdf_reports import generate_participation_report_pdf, generate_materials_report_pdf, generate_deposit_receipt_pdf
 
+def _compress_image_bytes(img_bytes, max_side=1024, quality=75):
+    try:
+        img = Image.open(io.BytesIO(img_bytes))
+        if img.mode in ('RGBA', 'P', 'LA'):
+            bg = Image.new('RGB', img.size, (255, 255, 255))
+            bg.paste(img, mask=img.split()[-1] if 'A' in img.mode else None)
+            img = bg
+        elif img.mode != 'RGB':
+            img = img.convert('RGB')
+        img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        img.save(out, format='JPEG', quality=quality, optimize=True)
+        return out.getvalue()
+    except Exception:
+        return img_bytes
+
 def save_image_asset(raw_data, subfolder, filename):
     if not raw_data:
         return None
@@ -27,6 +43,7 @@ def save_image_asset(raw_data, subfolder, filename):
         img_bytes = raw_data.read()
         if not img_bytes:
             return None
+        img_bytes = _compress_image_bytes(img_bytes)
         if os.environ.get('VERCEL'):
             encoded = base64.b64encode(img_bytes).decode('ascii')
             return f"data:image/jpeg;base64,{encoded}"
@@ -39,14 +56,15 @@ def save_image_asset(raw_data, subfolder, filename):
     if isinstance(raw_data, str) and raw_data.startswith('data:image'):
         try:
             header, encoded = raw_data.split(',', 1)
-            img_bytes = base64.b64decode(encoded)
-            if not os.environ.get('VERCEL'):
-                folder_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads', subfolder)
-                os.makedirs(folder_path, exist_ok=True)
-                filepath = os.path.join(folder_path, filename)
-                with open(filepath, 'wb') as f:
-                    f.write(img_bytes)
-                return f"/static/uploads/{subfolder}/{filename}"
+            img_bytes = _compress_image_bytes(base64.b64decode(encoded))
+            if os.environ.get('VERCEL'):
+                return f"data:image/jpeg;base64,{base64.b64encode(img_bytes).decode('ascii')}"
+            folder_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads', subfolder)
+            os.makedirs(folder_path, exist_ok=True)
+            filepath = os.path.join(folder_path, filename)
+            with open(filepath, 'wb') as f:
+                f.write(img_bytes)
+            return f"/static/uploads/{subfolder}/{filename}"
         except Exception:
             pass
     return raw_data
@@ -86,6 +104,170 @@ def resident_matches_barangays(resident_barangay, staff_barangays):
     if not r_brgy:
         return False
     return r_brgy in [b.strip().lower() for b in staff_barangays]
+
+def _safe_int(raw_val, default=0):
+    try:
+        return int(str(raw_val).strip())
+    except (TypeError, ValueError):
+        return default
+
+def _parse_bounded_int(raw_val, min_val, max_val, label):
+    try:
+        val = int(str(raw_val).strip())
+    except (TypeError, ValueError):
+        return None, f'{label} must be a valid whole number.'
+    if val < min_val or val > max_val:
+        return None, f'{label} must be between {min_val:,} and {max_val:,}.'
+    return val, None
+
+def _is_valid_email(email_str):
+    return bool(email_str and re.match(r"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$", email_str))
+
+def _is_valid_name(name_str, min_len=2, max_len=60):
+    return bool(name_str and re.match(rf"^[A-Za-zÀ-ÿ\s.\-']{{{min_len},{max_len}}}$", name_str))
+
+def _log_audit(cur, action_type, status, reference='', subject='', details='', actor=''):
+    try:
+        ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        cur.execute(
+            "INSERT INTO audit_logs (created_at, action_type, status, reference, subject, details, actor) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (ts, action_type, status, reference, subject, details, actor)
+        )
+    except Exception:
+        pass
+
+SPU_CRITERIA_URL = 'https://www.seattle.gov/documents/departments/spu/aboutus/reports/solid-waste/recycler-annual-reports/general-measurement-standards-reporting-guidelines_volume-weight-conversion-factors-recyclables.pdf#page=1'
+
+def load_material_standards():
+    standards_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'material_standards.json')
+    try:
+        with open(standards_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {
+            'source_title': 'City of Seattle SPU — General Measurement Standards and Reporting Guidelines',
+            'source_url': SPU_CRITERIA_URL,
+            'standards': []
+        }
+
+def _category_for_material_name(mat_name):
+    mat = (mat_name or '').strip().lower()
+    if 'glass' in mat:
+        return 'Glass Bottles'
+    if 'can' in mat or 'aluminum' in mat or 'metal' in mat:
+        return 'Metal Cans'
+    if 'bottle' in mat or 'plastic' in mat or 'pet' in mat:
+        return 'Plastic Bottles'
+    if 'paper' in mat or 'cardboard' in mat:
+        return 'Paper & Cardboard'
+    if 'copper' in mat or 'wire' in mat or 'electronic' in mat or 'monitor' in mat or 'cpu' in mat:
+        return 'Electronic Waste'
+    return 'Other Recyclables'
+
+def compute_diverted_kg(transactions):
+    data = load_material_standards()
+    lookup = {}
+    for s in data.get('standards', []):
+        lookup[(s.get('category', '').lower(), s.get('unit', '').lower())] = float(s.get('kg_per_unit') or 0.1)
+    total_kg = 0.0
+    for t in (transactions or []):
+        qty = float(t.get('quantity') or 0)
+        if qty <= 0:
+            continue
+        unit = (t.get('unit') or '').strip().lower()
+        if unit == 'kg':
+            total_kg += qty * 1.0
+            continue
+        cat = _category_for_material_name(t.get('material_name')).lower()
+        factor = lookup.get((cat, unit)) or lookup.get((cat, 'piece')) or lookup.get(('other recyclables', 'piece')) or 0.10
+        total_kg += qty * factor
+    return round(total_kg, 2)
+
+def compute_recycling_forecast(daily_timeline, days_ahead=7):
+    if not daily_timeline:
+        base_dt = datetime.now().date()
+        f_labels = [(base_dt + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(1, days_ahead + 1)]
+        return {
+            'labels': f_labels,
+            'items': [0] * days_ahead,
+            'points': [0] * days_ahead,
+            'projected_7d_items': 0,
+            'projected_7d_points': 0,
+            'projected_30d_items': 0,
+            'projected_30d_points': 0,
+            'avg_daily_items': 0.0,
+            'avg_daily_points': 0.0,
+            'trend_direction': 'No Data',
+            'trend_slope': 0.0,
+            'has_data': False
+        }
+
+    sorted_keys = sorted(daily_timeline.keys())
+    items_series = [float(daily_timeline[k]['items']) for k in sorted_keys]
+    points_series = [float(daily_timeline[k]['points']) for k in sorted_keys]
+    n = len(sorted_keys)
+
+    def _lin_reg(vals):
+        if len(vals) < 2:
+            avg_v = vals[0] if vals else 0.0
+            return 0.0, avg_v
+        x_mean = (len(vals) - 1) / 2.0
+        y_mean = sum(vals) / len(vals)
+        denom = sum((i - x_mean) ** 2 for i in range(len(vals)))
+        if denom == 0:
+            return 0.0, y_mean
+        slope = sum((i - x_mean) * (vals[i] - y_mean) for i in range(len(vals))) / denom
+        intercept = y_mean - slope * x_mean
+        return slope, intercept
+
+    it_slope, it_intercept = _lin_reg(items_series)
+    pt_slope, pt_intercept = _lin_reg(points_series)
+
+    avg_items = sum(items_series) / n
+    avg_points = sum(points_series) / n
+
+    try:
+        last_dt = datetime.strptime(sorted_keys[-1], '%Y-%m-%d').date()
+    except Exception:
+        last_dt = datetime.now().date()
+
+    f_labels = []
+    f_items = []
+    f_points = []
+    for step in range(1, days_ahead + 1):
+        dt_str = (last_dt + timedelta(days=step)).strftime('%Y-%m-%d')
+        pred_i = max(0, int(round(it_intercept + it_slope * (n - 1 + step))))
+        pred_p = max(0, int(round(pt_intercept + pt_slope * (n - 1 + step))))
+        f_labels.append(dt_str)
+        f_items.append(pred_i)
+        f_points.append(pred_p)
+
+    proj_7d_items = sum(f_items)
+    proj_7d_points = sum(f_points)
+    proj_30d_items = max(0, int(round(sum(max(0.0, it_intercept + it_slope * (n - 1 + s)) for s in range(1, 31)))))
+    proj_30d_points = max(0, int(round(sum(max(0.0, pt_intercept + pt_slope * (n - 1 + s)) for s in range(1, 31)))))
+
+    if n < 2 or abs(it_slope) < 0.15:
+        direction = 'Stable'
+    elif it_slope > 0:
+        direction = 'Growing'
+    else:
+        direction = 'Declining'
+
+    return {
+        'labels': f_labels,
+        'items': f_items,
+        'points': f_points,
+        'projected_7d_items': proj_7d_items,
+        'projected_7d_points': proj_7d_points,
+        'projected_30d_items': proj_30d_items,
+        'projected_30d_points': proj_30d_points,
+        'avg_daily_items': round(avg_items, 1),
+        'avg_daily_points': round(avg_points, 1),
+        'trend_direction': direction,
+        'trend_slope': round(it_slope, 2),
+        'has_data': True
+    }
 
 def _load_env_key(env_key, default_val=''):
     val = os.environ.get(env_key, '').strip()
@@ -181,7 +363,7 @@ def validate_id_image_with_ai(raw_bytes, side='front', id_type=''):
     req = urllib.request.Request(url, data=payload, headers={'Content-Type': 'application/json'}, method='POST')
 
     try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             resp_data = json.loads(resp.read().decode('utf-8'))
             parts = resp_data.get('candidates', [{}])[0].get('content', {}).get('parts', [])
             raw_text = ''.join(p.get('text', '') for p in parts if isinstance(p, dict)).strip()
@@ -756,9 +938,21 @@ def register_routes(app):
                 pass
 
         conn_st = get_db()
-        stations_rows = [dict(r) for r in conn_st.execute("SELECT DISTINCT barangay, station_name, assigned_staff FROM stations WHERE status = 'active'").fetchall()]
+        stations_rows = [dict(r) for r in conn_st.execute("SELECT DISTINCT city, barangay, station_name, assigned_staff FROM stations WHERE status = 'active'").fetchall()]
         conn_st.close()
-        barangays = sorted(list({r['barangay'] for r in stations_rows if r.get('barangay')} | {'Pinagkawitan'}))
+        station_locations = {}
+        for r in stations_rows:
+            c_name = (r.get('city') or 'Lipa City').strip()
+            b_name = (r.get('barangay') or '').strip()
+            if c_name.lower() == 'city of lipa':
+                c_name = 'Lipa City'
+            if b_name:
+                station_locations.setdefault(c_name, set()).add(b_name)
+        if not station_locations:
+            station_locations = {'Lipa City': {'Pinagkawitan'}}
+        station_locations = {c: sorted(list(bs)) for c, bs in sorted(station_locations.items())}
+        allowed_pairs = {(c.lower(), b.lower()) for c, bs in station_locations.items() for b in bs}
+        barangays = sorted(list({b for bs in station_locations.values() for b in bs}))
 
         error = None
         if request.method == 'POST':
@@ -768,9 +962,13 @@ def register_routes(app):
             birthday = request.form.get('birthday', '').strip()
             gender = request.form.get('gender', '').strip()
             contact_number = request.form.get('contact_number', '').strip()
-            province = request.form.get('province', '').strip()
+            province = request.form.get('province', '').strip() or 'Batangas'
             city = request.form.get('city', '').strip()
+            if city.lower() == 'city of lipa':
+                city = 'Lipa City'
             barangay = request.form.get('barangay', '').strip()
+            if (city.lower(), barangay.lower()) not in allowed_pairs:
+                error = f'Resident verification is currently limited to active collection stations: {", ".join(f"Brgy. {b}, {c}" for c, bs in station_locations.items() for b in bs)}.'
             address = request.form.get('address', '').strip()
             zip_code = request.form.get('zip_code', '').strip()
             id_type = request.form.get('id_type', '').strip()
@@ -842,18 +1040,28 @@ def register_routes(app):
                 error = 'Please capture your face photo to complete verification.'
             else:
                 id_validation_err = None
+                ai_checks = []
                 if id_file and id_file.filename:
                     front_bytes = id_file.read()
                     id_file.seek(0)
-                    ok_front, msg_front = validate_id_image_with_ai(front_bytes, 'front', id_type)
-                    if not ok_front:
-                        id_validation_err = msg_front
-                if not id_validation_err and id_back_file and id_back_file.filename:
+                    ai_checks.append((front_bytes, 'front'))
+                if id_back_file and id_back_file.filename:
                     back_bytes = id_back_file.read()
                     id_back_file.seek(0)
-                    ok_back, msg_back = validate_id_image_with_ai(back_bytes, 'back', id_type)
-                    if not ok_back:
-                        id_validation_err = msg_back
+                    ai_checks.append((back_bytes, 'back'))
+                if len(ai_checks) == 2:
+                    from concurrent.futures import ThreadPoolExecutor
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        futs = [pool.submit(validate_id_image_with_ai, b, s, id_type) for b, s in ai_checks]
+                        for fut in futs:
+                            ok_side, msg_side = fut.result()
+                            if not ok_side:
+                                id_validation_err = msg_side
+                                break
+                elif len(ai_checks) == 1:
+                    ok_side, msg_side = validate_id_image_with_ai(ai_checks[0][0], ai_checks[0][1], id_type)
+                    if not ok_side:
+                        id_validation_err = msg_side
 
                 if id_validation_err:
                     error = id_validation_err
@@ -900,6 +1108,7 @@ def register_routes(app):
                             saved_face_path, saved_descriptor, user['id']
                         )
                     )
+                    _log_audit(cur, 'Verification', 'pending', user.get('qr_code') or '-', user.get('full_name') or 'Resident', f"{id_type} · Brgy. {barangay}", user.get('full_name') or 'Resident')
                     conn.commit()
                     conn.close()
                     sync_to_json()
@@ -916,6 +1125,7 @@ def register_routes(app):
             active_page='verify_account',
             user=user,
             barangays=barangays,
+            station_locations=station_locations,
             error=error,
             feedback=feedback,
             feedback_type=feedback_type
@@ -1139,13 +1349,7 @@ def register_routes(app):
 
         other_count = paper_count + glass_count
 
-        diverted_kg = round(
-            (bottle_count * 0.035) +
-            (can_count * 0.015) +
-            (paper_count * 1.0) +
-            (glass_count * 0.25),
-            1
-        )
+        diverted_kg = compute_diverted_kg(user_txs)
 
         daily_timeline = {}
         for t in reversed(user_txs):
@@ -1223,7 +1427,7 @@ def register_routes(app):
         conn = get_db()
         cur = conn.cursor()
         user_txs = [dict(r) for r in cur.execute("SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC", (user['id'],)).fetchall()]
-        active_materials = [dict(r) for r in cur.execute("SELECT name FROM materials WHERE status = 'active' ORDER BY id ASC").fetchall()]
+        active_materials = [dict(r) for r in cur.execute("SELECT * FROM materials WHERE status = 'active' ORDER BY id ASC").fetchall()]
         conn.close()
 
         bottle_points = 0
@@ -1255,6 +1459,7 @@ def register_routes(app):
             'ecopoints.html',
             active_page='ecopoints',
             user_transactions=user_txs,
+            criteria_materials=active_materials,
             dynamic_materials=build_dynamic_material_chart(user_txs, active_materials),
             total_earned_points=total_earned_points,
             bottle_points=bottle_points,
@@ -1282,10 +1487,47 @@ def register_routes(app):
         conn = get_db()
         cur = conn.cursor()
         user_txs = [dict(r) for r in cur.execute("SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC", (user['id'],)).fetchall()]
-        active_materials = [dict(r) for r in cur.execute("SELECT name FROM materials WHERE status = 'active' ORDER BY id ASC").fetchall()]
+        active_materials = [dict(r) for r in cur.execute("SELECT * FROM materials WHERE status = 'active' ORDER BY id ASC").fetchall()]
         conn.close()
 
-        return render_template('history.html', active_page='history', user_transactions=user_txs)
+        selected_material = (request.args.get('material') or 'all').strip()
+        hist_period = (request.args.get('period') or 'all').strip().lower()
+        if hist_period not in ('all', 'daily', 'monthly', 'yearly'):
+            hist_period = 'all'
+        hist_period_val = (request.args.get('period_val') or '').strip()
+        now_h = datetime.now()
+        today_date = now_h.strftime('%Y-%m-%d')
+        today_month = now_h.strftime('%Y-%m')
+        today_year = now_h.strftime('%Y')
+        if hist_period != 'all':
+            if hist_period == 'daily':
+                if len(hist_period_val) < 10 or hist_period_val[:10] > today_date:
+                    hist_period_val = today_date
+                hpref = hist_period_val[:10]
+            elif hist_period == 'monthly':
+                if len(hist_period_val) < 7 or hist_period_val[:7] > today_month:
+                    hist_period_val = today_month
+                hpref = hist_period_val[:7]
+            else:
+                if len(hist_period_val) < 4 or hist_period_val[:4] > today_year:
+                    hist_period_val = today_year
+                hpref = hist_period_val[:4]
+            user_txs = [t for t in user_txs if str(t.get('created_at', '')).startswith(hpref)]
+        if selected_material and selected_material.lower() != 'all':
+            user_txs = [t for t in user_txs if (t.get('material_name') or '').strip().lower() == selected_material.lower()]
+
+        return render_template(
+            'history.html',
+            active_page='history',
+            user_transactions=user_txs,
+            active_materials=active_materials,
+            selected_material=selected_material,
+            hist_period=hist_period,
+            hist_period_val=hist_period_val,
+            today_date=today_date,
+            today_month=today_month,
+            today_year=today_year
+        )
 
     @app.route('/reward-history')
     def reward_history():
@@ -1305,7 +1547,41 @@ def register_routes(app):
         user_redemptions = [dict(r) for r in cur.execute("SELECT * FROM redemptions WHERE user_id = ? ORDER BY created_at DESC", (user['id'],)).fetchall()]
         conn.close()
 
-        return render_template('reward_history.html', active_page='reward_history', redemptions=user_redemptions, message=message, message_type=message_type)
+        rh_period = (request.args.get('period') or 'all').strip().lower()
+        if rh_period not in ('all', 'daily', 'monthly', 'yearly'):
+            rh_period = 'all'
+        rh_period_val = (request.args.get('period_val') or '').strip()
+        now_rh = datetime.now()
+        today_date = now_rh.strftime('%Y-%m-%d')
+        today_month = now_rh.strftime('%Y-%m')
+        today_year = now_rh.strftime('%Y')
+        if rh_period != 'all':
+            if rh_period == 'daily':
+                if len(rh_period_val) < 10 or rh_period_val[:10] > today_date:
+                    rh_period_val = today_date
+                rhpref = rh_period_val[:10]
+            elif rh_period == 'monthly':
+                if len(rh_period_val) < 7 or rh_period_val[:7] > today_month:
+                    rh_period_val = today_month
+                rhpref = rh_period_val[:7]
+            else:
+                if len(rh_period_val) < 4 or rh_period_val[:4] > today_year:
+                    rh_period_val = today_year
+                rhpref = rh_period_val[:4]
+            user_redemptions = [rd for rd in user_redemptions if str(rd.get('created_at', '')).startswith(rhpref)]
+
+        return render_template(
+            'reward_history.html',
+            active_page='reward_history',
+            redemptions=user_redemptions,
+            message=message,
+            message_type=message_type,
+            rh_period=rh_period,
+            rh_period_val=rh_period_val,
+            today_date=today_date,
+            today_month=today_month,
+            today_year=today_year
+        )
 
     @app.route('/confirm-received', methods=['POST'])
     def confirm_received():
@@ -1321,6 +1597,7 @@ def register_routes(app):
         if redemp:
             redemp = dict(redemp)
             cur.execute("UPDATE redemptions SET status = 'received' WHERE id = ?", (redemption_id,))
+            _log_audit(cur, 'Reward Claim', 'received', redemp.get('redemption_code') or '-', user.get('full_name') or 'Resident', f"{redemp.get('reward_title') or 'Reward'} (-{int(redemp.get('points_spent') or 0):,} pts)", user.get('full_name') or 'Resident')
             conn.commit()
             sync_to_json()
             session['message'] = f"Reward {redemp['reward_title']} ({redemp['redemption_code']}) confirmed received! Thank you for participating in EcoCoins recycling."
@@ -1453,6 +1730,7 @@ def register_routes(app):
                         (user['id'], reward['id'], reward['title'], reward['points_required'], code, now_str)
                     )
                     redemption_id = cur.lastrowid
+                    _log_audit(cur, 'Reward Claim', 'claimed', code, user.get('full_name') or 'Resident', f"{reward['title']} (-{int(reward['points_required']):,} pts)", user.get('full_name') or 'Resident')
                     cur.execute("UPDATE users SET points = MAX(0, points - ?) WHERE id = ?", (reward['points_required'], user['id']))
                     cur.execute("UPDATE rewards SET stock = MAX(0, stock - 1) WHERE id = ?", (reward['id'],))
                     conn.commit()
@@ -1551,13 +1829,19 @@ def register_routes(app):
             action = request.form.get('staff_action')
             if action == 'record_deposit':
                 qr_code = request.form.get('qr_code', '').strip()
-                material_id = int(request.form.get('material_id', 0))
-                quantity = max(1, int(request.form.get('quantity', 1)))
-
+                try:
+                    material_id = int(request.form.get('material_id', 0))
+                except (TypeError, ValueError):
+                    material_id = 0
                 resident = cur.execute("SELECT * FROM users WHERE qr_code = ?", (qr_code,)).fetchone()
                 material = cur.execute("SELECT * FROM materials WHERE id = ?", (material_id,)).fetchone()
+                max_qty = 50 if (material and (material['unit'] or '').strip().lower() == 'kg') else 100
+                quantity, qty_err = _parse_bounded_int(request.form.get('quantity', 1), 1, max_qty, 'Quantity')
 
-                if not resident:
+                if qty_err:
+                    feedback = qty_err
+                    feedback_type = 'danger'
+                elif not resident:
                     feedback = 'Resident QR Code not found.'
                     feedback_type = 'danger'
                 elif resident['role'] != 'resident':
@@ -1607,6 +1891,9 @@ def register_routes(app):
                 if redemp:
                     redemp = dict(redemp)
                     cur.execute("UPDATE redemptions SET status = 'released' WHERE id = ?", (redemption_id,))
+                    res_row = cur.execute("SELECT full_name FROM users WHERE id = ?", (redemp['user_id'],)).fetchone()
+                    res_name = res_row[0] if res_row else 'Resident'
+                    _log_audit(cur, 'Reward Claim', 'released', redemp.get('redemption_code') or '-', res_name, f"{redemp.get('reward_title') or 'Reward'} (-{int(redemp.get('points_spent') or 0):,} pts)", user.get('full_name') or 'Staff')
                     conn.commit()
                     feedback = f"Reward voucher {redemp['redemption_code']} released. Waiting for resident confirmation."
                     feedback_type = 'success'
@@ -1628,6 +1915,7 @@ def register_routes(app):
                                 "UPDATE users SET is_verified = 0, verification_status = 'rejected', face_image = NULL, face_descriptor = NULL, id_image = NULL, id_back_image = NULL, verified_at = NULL, verification_notes = ?, verify_cooldown_until = ? WHERE id = ?",
                                 (reject_note, cooldown_until, resident_id)
                             )
+                            _log_audit(cur, 'Verification', 'rejected', target_res.get('qr_code') or '-', target_res['full_name'], f"Duplicate face match: {dup_face['full_name']}", user.get('full_name') or 'Staff')
                             conn.commit()
                             sync_to_json()
                             feedback = f"Verification Rejected (Duplicate Face): {target_res['full_name']}'s facial scan matches an already-verified resident ({dup_face['full_name']}). Resident cannot reapply for 24 hours."
@@ -1638,6 +1926,7 @@ def register_routes(app):
                                 "UPDATE users SET is_verified = 1, verification_status = 'verified', verified_at = ?, verification_notes = ?, verify_cooldown_until = NULL WHERE id = ?",
                                 (now_str, f"Confirmed by {user['full_name']}", resident_id)
                             )
+                            _log_audit(cur, 'Verification', 'verified', target_res.get('qr_code') or '-', target_res['full_name'], f"{target_res.get('id_type') or 'ID'} · Brgy. {target_res.get('barangay') or 'Pinagkawitan'}", user.get('full_name') or 'Staff')
                             conn.commit()
                             sync_to_json()
                             feedback = f"{target_res['full_name']} ({target_res.get('barangay') or 'Barangay'}) is now a Verified Resident!"
@@ -1657,6 +1946,7 @@ def register_routes(app):
                             "UPDATE users SET is_verified = 0, verification_status = 'rejected', face_image = NULL, face_descriptor = NULL, id_image = NULL, id_back_image = NULL, verified_at = NULL, verification_notes = ?, verify_cooldown_until = ? WHERE id = ?",
                             (reason, cooldown_until, resident_id)
                         )
+                        _log_audit(cur, 'Verification', 'rejected', target_res.get('qr_code') or '-', target_res['full_name'], reason, user.get('full_name') or 'Staff')
                         conn.commit()
                         sync_to_json()
                         feedback = f"Verification request for {target_res['full_name']} was rejected. Resident cannot reapply for 24 hours."
@@ -1747,13 +2037,7 @@ def register_routes(app):
         for k in cat_breakdown:
             cat_breakdown[k]['share'] = round((cat_breakdown[k]['qty'] / max(1, total_items_collected)) * 100, 1)
 
-        diverted_kg = round(
-            (cat_breakdown['Plastic']['qty'] * 0.035) +
-            (cat_breakdown['Metal']['qty'] * 0.015) +
-            (cat_breakdown['Paper']['qty'] * 1.0) +
-            (cat_breakdown['Glass']['qty'] * 0.25),
-            1
-        )
+        diverted_kg = compute_diverted_kg(all_txs)
 
         daily_timeline = {}
         for t in reversed(all_txs):
@@ -1765,13 +2049,11 @@ def register_routes(app):
             daily_timeline[dt]['items'] += int(t.get('quantity', 0))
             daily_timeline[dt]['points'] += int(t.get('points_earned', 0))
 
-        if len(daily_timeline) < 5:
-            base_dates = ['2026-10-22', '2026-10-26', '2026-10-29', '2026-10-31', '2026-11-01']
-            for d in base_dates:
-                if d not in daily_timeline:
-                    daily_timeline[d] = {'items': 0, 'points': 0}
-
-        sorted_dates = sorted(daily_timeline.keys())[-7:]
+        if not daily_timeline:
+            sorted_dates = [datetime.now().strftime('%Y-%m-%d')]
+            daily_timeline[sorted_dates[0]] = {'items': 0, 'points': 0}
+        else:
+            sorted_dates = sorted(daily_timeline.keys())[-7:]
         timeline_labels = sorted_dates
         timeline_items = [daily_timeline[k]['items'] for k in sorted_dates]
         timeline_points = [daily_timeline[k]['points'] for k in sorted_dates]
@@ -1868,12 +2150,25 @@ def register_routes(app):
             'total_donut': total_items_collected
         }
 
+        verified_count = sum(1 for r in residents_list if int(r.get('is_verified') or 0) == 1 and (r.get('verification_status') or '').lower() == 'verified')
+        pending_verif_count = sum(1 for r in residents_list if (r.get('verification_status') or '').lower() == 'pending')
+        released_claims_cnt = sum(1 for r in all_redemptions if (r.get('status') or '') == 'released')
+        avg_pts_per_dep = round(total_points_distributed / len(all_txs), 1) if all_txs else 0.0
+        staff_forecast = compute_recycling_forecast(
+            {k: v for k, v in daily_timeline.items() if v['items'] > 0 or v['points'] > 0},
+            days_ahead=7
+        )
+
         staff_stats = {
             'total_deposits': len(all_txs),
             'today_deposits': today_txs_count,
             'total_points': total_points_distributed,
+            'avg_points_per_deposit': avg_pts_per_dep,
             'pending_claims': pending_claims_count,
+            'released_claims': released_claims_cnt,
             'total_residents': len(residents_list),
+            'verified_residents': verified_count,
+            'pending_verifications': pending_verif_count,
             'recent_deposits': all_txs[:6],
             'pending_claims_list': [r for r in all_redemptions if r.get('status') == 'claimed'][:3],
             'total_items': total_items_collected,
@@ -1883,6 +2178,7 @@ def register_routes(app):
             'timeline_labels': timeline_labels,
             'timeline_items': timeline_items,
             'timeline_points': timeline_points,
+            'forecast': staff_forecast,
             'svg': staff_svg
         }
 
@@ -1907,6 +2203,36 @@ def register_routes(app):
 
         conn.close()
 
+        staff_period = (request.args.get('period') or 'all').strip().lower()
+        if staff_period not in ('all', 'daily', 'monthly', 'yearly'):
+            staff_period = 'all'
+        staff_period_val = (request.args.get('period_val') or '').strip()
+        now_s = datetime.now()
+        today_date = now_s.strftime('%Y-%m-%d')
+        today_month = now_s.strftime('%Y-%m')
+        today_year = now_s.strftime('%Y')
+        if tab in ('history', 'claims', 'residents', 'verifications') and staff_period != 'all':
+            if staff_period == 'daily':
+                if len(staff_period_val) < 10 or staff_period_val[:10] > today_date:
+                    staff_period_val = today_date
+                spref = staff_period_val[:10]
+            elif staff_period == 'monthly':
+                if len(staff_period_val) < 7 or staff_period_val[:7] > today_month:
+                    staff_period_val = today_month
+                spref = staff_period_val[:7]
+            else:
+                if len(staff_period_val) < 4 or staff_period_val[:4] > today_year:
+                    staff_period_val = today_year
+                spref = staff_period_val[:4]
+            if tab == 'history':
+                all_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(spref)]
+            elif tab == 'claims':
+                all_redemptions = [r for r in all_redemptions if str(r.get('created_at', '')).startswith(spref)]
+            elif tab == 'residents':
+                residents_list = [r for r in residents_list if str(r.get('created_at', '')).startswith(spref)]
+            elif tab == 'verifications':
+                verified_verifications = [v for v in verified_verifications if str(v.get('verified_at') or v.get('created_at') or '').startswith(spref)]
+
         return render_template(
             'staff.html',
             tab=tab,
@@ -1924,7 +2250,12 @@ def register_routes(app):
             pending_verifications=pending_verifications,
             verified_verifications=verified_verifications,
             pending_verifications_count=len(pending_verifications),
-            staff_barangays=staff_barangays
+            staff_barangays=staff_barangays,
+            staff_period=staff_period,
+            staff_period_val=staff_period_val,
+            today_date=today_date,
+            today_month=today_month,
+            today_year=today_year
         )
 
     @app.route('/admin', methods=['GET', 'POST'])
@@ -1943,12 +2274,31 @@ def register_routes(app):
             conn = get_db()
             cur = conn.cursor()
             action = request.form.get('admin_action')
+            if action in ('save_material', 'edit_material'):
+                allowed_cat_units = {
+                    'Plastic Bottles': ('bottle', 'kg', 'piece'),
+                    'Glass Bottles': ('bottle', 'kg', 'piece'),
+                    'Metal Cans': ('can', 'kg', 'piece'),
+                    'Paper & Cardboard': ('kg', 'piece'),
+                    'Electronic Waste': ('piece', 'kg'),
+                    'Other Recyclables': ('kg', 'piece'),
+                }
             if action == 'save_material':
                 name = request.form.get('mat_name', '').strip()
                 cat = request.form.get('mat_cat', 'General').strip()
-                pts = max(1, int(request.form.get('mat_points', 1)))
-                unit = request.form.get('mat_unit', 'piece').strip()
-                if name:
+                pts, pts_err = _parse_bounded_int(request.form.get('mat_points', 1), 1, 100, 'Points per unit')
+                unit = request.form.get('mat_unit', 'piece').strip().lower()
+                valid_units = allowed_cat_units.get(cat)
+                if not name or len(name) < 2 or len(name) > 50:
+                    feedback = 'Material name must be between 2 and 50 characters.'
+                    feedback_type = 'danger'
+                elif pts_err:
+                    feedback = pts_err
+                    feedback_type = 'danger'
+                elif valid_units and unit not in valid_units:
+                    feedback = f'Invalid unit "{unit}" for {cat}. Allowed units: {", ".join(valid_units)}.'
+                    feedback_type = 'danger'
+                else:
                     cur.execute(
                         "INSERT INTO materials (name, category, points_per_unit, unit, status) VALUES (?, ?, ?, ?, 'active')",
                         (name, cat, pts, unit)
@@ -1958,13 +2308,23 @@ def register_routes(app):
                     feedback_type = 'success'
                     sync_to_json()
             elif action == 'edit_material':
-                mat_id = int(request.form.get('mat_id', 0))
+                try:
+                    mat_id = int(request.form.get('mat_id', 0))
+                except (TypeError, ValueError):
+                    mat_id = 0
                 name = request.form.get('mat_name', '').strip()
                 cat = request.form.get('mat_cat', 'General').strip()
-                pts = max(1, int(request.form.get('mat_points', 1)))
-                unit = request.form.get('mat_unit', 'piece').strip()
-                if not name:
-                    feedback = 'Material name is required.'
+                pts, pts_err = _parse_bounded_int(request.form.get('mat_points', 1), 1, 100, 'Points per unit')
+                unit = request.form.get('mat_unit', 'piece').strip().lower()
+                valid_units = allowed_cat_units.get(cat)
+                if not name or len(name) < 2 or len(name) > 50:
+                    feedback = 'Material name must be between 2 and 50 characters.'
+                    feedback_type = 'danger'
+                elif pts_err:
+                    feedback = pts_err
+                    feedback_type = 'danger'
+                elif valid_units and unit not in valid_units:
+                    feedback = f'Invalid unit "{unit}" for {cat}. Allowed units: {", ".join(valid_units)}.'
                     feedback_type = 'danger'
                 else:
                     cur.execute(
@@ -1995,10 +2355,22 @@ def register_routes(app):
             elif action == 'save_reward':
                 title = request.form.get('rew_title', '').strip()
                 cat = request.form.get('rew_category', 'Food Staples')
-                pts = max(1, int(request.form.get('rew_points', 100)))
-                stock = max(0, int(request.form.get('rew_stock', 50)))
+                pts, pts_err = _parse_bounded_int(request.form.get('rew_points', 100), 1, 10000, 'Points required')
+                stock, stock_err = _parse_bounded_int(request.form.get('rew_stock', 50), 0, 500, 'Initial stock')
                 partner = request.form.get('rew_partner', '').strip()
-                if title:
+                if not title or len(title) < 3 or len(title) > 100:
+                    feedback = 'Reward title must be between 3 and 100 characters.'
+                    feedback_type = 'danger'
+                elif len(partner) > 50:
+                    feedback = 'Partner / provider name cannot exceed 50 characters.'
+                    feedback_type = 'danger'
+                elif pts_err:
+                    feedback = pts_err
+                    feedback_type = 'danger'
+                elif stock_err:
+                    feedback = stock_err
+                    feedback_type = 'danger'
+                else:
                     cur.execute(
                         "INSERT INTO rewards (title, category, points_required, stock, partner_name, status) VALUES (?, ?, ?, ?, ?, 'available')",
                         (title, cat, pts, stock, partner)
@@ -2008,14 +2380,26 @@ def register_routes(app):
                     feedback_type = 'success'
                     sync_to_json()
             elif action == 'edit_reward':
-                rew_id = int(request.form.get('reward_id', 0))
+                try:
+                    rew_id = int(request.form.get('reward_id', 0))
+                except (TypeError, ValueError):
+                    rew_id = 0
                 title = request.form.get('rew_title', '').strip()
                 cat = request.form.get('rew_category', 'Food Staples')
-                pts = max(1, int(request.form.get('rew_points', 100)))
-                stock = max(0, int(request.form.get('rew_stock', 50)))
+                pts, pts_err = _parse_bounded_int(request.form.get('rew_points', 100), 1, 10000, 'Points required')
+                stock, stock_err = _parse_bounded_int(request.form.get('rew_stock', 50), 0, 500, 'Stock')
                 partner = request.form.get('rew_partner', '').strip()
-                if not title:
-                    feedback = 'Reward title is required.'
+                if not title or len(title) < 3 or len(title) > 100:
+                    feedback = 'Reward title must be between 3 and 100 characters.'
+                    feedback_type = 'danger'
+                elif len(partner) > 50:
+                    feedback = 'Partner / provider name cannot exceed 50 characters.'
+                    feedback_type = 'danger'
+                elif pts_err:
+                    feedback = pts_err
+                    feedback_type = 'danger'
+                elif stock_err:
+                    feedback = stock_err
                     feedback_type = 'danger'
                 else:
                     cur.execute(
@@ -2027,39 +2411,57 @@ def register_routes(app):
                     feedback_type = 'success'
                     sync_to_json()
             elif action == 'delete_reward':
-                rew_id = int(request.form.get('reward_id', 0))
+                try:
+                    rew_id = int(request.form.get('reward_id', 0))
+                except (TypeError, ValueError):
+                    rew_id = 0
                 cur.execute("DELETE FROM rewards WHERE id = ?", (rew_id,))
                 conn.commit()
                 feedback = 'Reward deleted from catalog.'
                 feedback_type = 'info'
                 sync_to_json()
             elif action == 'restock_reward':
-                rew_id = int(request.form.get('reward_id', 0))
-                add_qty = max(1, int(request.form.get('add_qty', 10)))
-                cur.execute("UPDATE rewards SET stock = stock + ? WHERE id = ?", (add_qty, rew_id))
-                conn.commit()
-                feedback = f'Added +{add_qty} units to reward stock.'
-                feedback_type = 'success'
-                sync_to_json()
+                try:
+                    rew_id = int(request.form.get('reward_id', 0))
+                except (TypeError, ValueError):
+                    rew_id = 0
+                add_qty, qty_err = _parse_bounded_int(request.form.get('add_qty', 10), 1, 1000, 'Restock quantity')
+                if qty_err:
+                    feedback = qty_err
+                    feedback_type = 'danger'
+                else:
+                    row_rew = cur.execute("SELECT stock FROM rewards WHERE id = ?", (rew_id,)).fetchone()
+                    if row_rew and (int(row_rew['stock'] or 0) + add_qty) > 10000:
+                        feedback = 'Total reward stock cannot exceed 10,000 units.'
+                        feedback_type = 'danger'
+                    elif row_rew:
+                        cur.execute("UPDATE rewards SET stock = stock + ? WHERE id = ?", (add_qty, rew_id))
+                        conn.commit()
+                        feedback = f'Added +{add_qty} units to reward stock.'
+                        feedback_type = 'success'
+                        sync_to_json()
             elif action == 'add_resident':
                 first_name = request.form.get('res_first_name', '').strip()
                 last_name = request.form.get('res_last_name', '').strip()
                 name = f"{first_name} {last_name}".strip() if first_name else request.form.get('res_name', '').strip()
-                email = request.form.get('res_email', '').strip()
-                password = request.form.get('res_password', '').strip()
-                confirm_password = request.form.get('res_confirm_password', '').strip()
-                pts = max(0, int(request.form.get('res_points', 0)))
+                email = request.form.get('res_email', '').strip().lower()
+                password = request.form.get('res_password', '')
+                confirm_password = request.form.get('res_confirm_password', '')
+                pts, pts_err = _parse_bounded_int(request.form.get('res_points', 0), 0, 50000, 'Initial points')
                 if not name or not email or not password:
                     feedback = 'Resident name, email, and password are required.'
                     feedback_type = 'danger'
-                elif len(name) < 2:
-                    feedback = 'Resident name must be at least 2 characters.'
+                elif not _is_valid_name(name, 2, 60):
+                    feedback = 'Resident name must be 2–60 letters only.'
                     feedback_type = 'danger'
-                elif any(char.isdigit() for char in name):
-                    feedback = 'Resident name cannot contain numbers.'
+                elif not _is_valid_email(email):
+                    feedback = 'Please enter a valid email address.'
                     feedback_type = 'danger'
-                elif len(password) < 8:
-                    feedback = 'Password must be at least 8 characters.'
+                elif pts_err:
+                    feedback = pts_err
+                    feedback_type = 'danger'
+                elif len(password) < 8 or len(password) > 64:
+                    feedback = 'Password must be between 8 and 64 characters.'
                     feedback_type = 'danger'
                 elif confirm_password and password != confirm_password:
                     feedback = 'Passwords do not match. Please confirm your password.'
@@ -2071,6 +2473,8 @@ def register_routes(app):
                         feedback_type = 'danger'
                     else:
                         qr = f'ECO-RES-{random.randint(10000, 99999)}'
+                        while cur.execute("SELECT 1 FROM users WHERE qr_code = ?", (qr,)).fetchone():
+                            qr = f'ECO-RES-{random.randint(10000, 99999)}'
                         now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                         pw_hash = generate_password_hash(password)
                         cur.execute(
@@ -2082,20 +2486,23 @@ def register_routes(app):
                         feedback_type = 'success'
                         sync_to_json()
             elif action == 'edit_resident':
-                res_id = int(request.form.get('res_id', 0))
+                res_id = _safe_int(request.form.get('res_id', 0))
                 first_name = request.form.get('res_first_name', '').strip()
                 last_name = request.form.get('res_last_name', '').strip()
                 name = f"{first_name} {last_name}".strip() if first_name else request.form.get('res_name', '').strip()
-                email = request.form.get('res_email', '').strip()
-                pts = max(0, int(request.form.get('res_points', 0)))
+                email = request.form.get('res_email', '').strip().lower()
+                pts, pts_err = _parse_bounded_int(request.form.get('res_points', 0), 0, 50000, 'Points balance')
                 if not name or not email:
                     feedback = 'Resident name and email are required.'
                     feedback_type = 'danger'
-                elif len(name) < 2:
-                    feedback = 'Resident name must be at least 2 characters.'
+                elif not _is_valid_name(name, 2, 60):
+                    feedback = 'Resident name must be 2–60 letters only.'
                     feedback_type = 'danger'
-                elif any(char.isdigit() for char in name):
-                    feedback = 'Resident name cannot contain numbers.'
+                elif not _is_valid_email(email):
+                    feedback = 'Please enter a valid email address.'
+                    feedback_type = 'danger'
+                elif pts_err:
+                    feedback = pts_err
                     feedback_type = 'danger'
                 else:
                     existing = cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?", (email, res_id)).fetchone()
@@ -2109,7 +2516,7 @@ def register_routes(app):
                         feedback_type = 'success'
                         sync_to_json()
             elif action == 'delete_resident':
-                res_id = int(request.form.get('res_id', 0))
+                res_id = _safe_int(request.form.get('res_id', 0))
                 cur.execute("DELETE FROM transactions WHERE user_id = ?", (res_id,))
                 cur.execute("DELETE FROM redemptions WHERE user_id = ?", (res_id,))
                 cur.execute("DELETE FROM users WHERE id = ? AND role = 'resident'", (res_id,))
@@ -2118,10 +2525,10 @@ def register_routes(app):
                 feedback_type = 'info'
                 sync_to_json()
             elif action == 'reset_resident_password':
-                res_id = int(request.form.get('res_id', 0))
-                new_password = request.form.get('new_password', '').strip()
-                if len(new_password) < 8:
-                    feedback = 'Password must be at least 8 characters.'
+                res_id = _safe_int(request.form.get('res_id', 0))
+                new_password = request.form.get('new_password', '')
+                if len(new_password) < 8 or len(new_password) > 64:
+                    feedback = 'Password must be between 8 and 64 characters.'
                     feedback_type = 'danger'
                 else:
                     hashed_pw = generate_password_hash(new_password)
@@ -2131,7 +2538,7 @@ def register_routes(app):
                     feedback_type = 'success'
                     sync_to_json()
             elif action == 'toggle_resident_status':
-                res_id = int(request.form.get('res_id', 0))
+                res_id = _safe_int(request.form.get('res_id', 0))
                 row = cur.execute("SELECT status FROM users WHERE id = ? AND role = 'resident'", (res_id,)).fetchone()
                 if row:
                     new_st = 'inactive' if row[0] == 'active' else 'active'
@@ -2144,21 +2551,21 @@ def register_routes(app):
                 first_name = request.form.get('staff_first_name', '').strip()
                 last_name = request.form.get('staff_last_name', '').strip()
                 name = f"{first_name} {last_name}".strip() if first_name else request.form.get('staff_name', '').strip()
-                email = request.form.get('staff_email', '').strip()
-                password = request.form.get('staff_password', '').strip()
-                confirm_password = request.form.get('staff_confirm_password', '').strip()
+                email = request.form.get('staff_email', '').strip().lower()
+                password = request.form.get('staff_password', '')
+                confirm_password = request.form.get('staff_confirm_password', '')
                 assigned_station = request.form.get('assigned_station', '').strip() or 'Barangay Pinagkawitan, Lipa City'
                 if not name or not email or not password:
                     feedback = 'Please provide staff name, email, and password.'
                     feedback_type = 'danger'
-                elif len(name) < 2:
-                    feedback = 'Staff name must be at least 2 characters.'
+                elif not _is_valid_name(name, 2, 60):
+                    feedback = 'Staff name must be 2–60 letters only.'
                     feedback_type = 'danger'
-                elif any(char.isdigit() for char in name):
-                    feedback = 'Staff name cannot contain numbers.'
+                elif not _is_valid_email(email):
+                    feedback = 'Please enter a valid staff email address.'
                     feedback_type = 'danger'
-                elif len(password) < 8:
-                    feedback = 'Password must be at least 8 characters.'
+                elif len(password) < 8 or len(password) > 64:
+                    feedback = 'Password must be between 8 and 64 characters.'
                     feedback_type = 'danger'
                 elif confirm_password and password != confirm_password:
                     feedback = 'Passwords do not match. Please confirm your password.'
@@ -2170,6 +2577,8 @@ def register_routes(app):
                         feedback_type = 'danger'
                     else:
                         qr_code = f'ECO-STF-{random.randint(10000, 99999)}'
+                        while cur.execute("SELECT 1 FROM users WHERE qr_code = ?", (qr_code,)).fetchone():
+                            qr_code = f'ECO-STF-{random.randint(10000, 99999)}'
                         created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
                         hashed_pw = generate_password_hash(password)
                         cur.execute(
@@ -2182,18 +2591,18 @@ def register_routes(app):
                         feedback_type = 'success'
                         sync_to_json()
             elif action == 'edit_staff':
-                staff_id = int(request.form.get('staff_id', 0))
+                staff_id = _safe_int(request.form.get('staff_id', 0))
                 name = request.form.get('staff_name', '').strip()
-                email = request.form.get('staff_email', '').strip()
+                email = request.form.get('staff_email', '').strip().lower()
                 assigned_station = request.form.get('assigned_station', '').strip()
                 if not name or not email:
                     feedback = 'Staff name and email are required.'
                     feedback_type = 'danger'
-                elif len(name) < 2:
-                    feedback = 'Staff name must be at least 2 characters.'
+                elif not _is_valid_name(name, 2, 60):
+                    feedback = 'Staff name must be 2–60 letters only.'
                     feedback_type = 'danger'
-                elif any(char.isdigit() for char in name):
-                    feedback = 'Staff name cannot contain numbers.'
+                elif not _is_valid_email(email):
+                    feedback = 'Please enter a valid staff email address.'
                     feedback_type = 'danger'
                 else:
                     existing = cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?", (email, staff_id)).fetchone()
@@ -2211,10 +2620,10 @@ def register_routes(app):
                         feedback_type = 'success'
                         sync_to_json()
             elif action == 'reset_staff_password':
-                staff_id = int(request.form.get('staff_id', 0))
-                new_password = request.form.get('new_password', '').strip()
-                if len(new_password) < 8:
-                    feedback = 'Password must be at least 8 characters.'
+                staff_id = _safe_int(request.form.get('staff_id', 0))
+                new_password = request.form.get('new_password', '')
+                if len(new_password) < 8 or len(new_password) > 64:
+                    feedback = 'Password must be between 8 and 64 characters.'
                     feedback_type = 'danger'
                 else:
                     hashed_pw = generate_password_hash(new_password)
@@ -2224,7 +2633,7 @@ def register_routes(app):
                     feedback_type = 'success'
                     sync_to_json()
             elif action == 'toggle_staff_status':
-                staff_id = int(request.form.get('staff_id', 0))
+                staff_id = _safe_int(request.form.get('staff_id', 0))
                 current_st = cur.execute("SELECT status FROM users WHERE id = ? AND role = 'staff'", (staff_id,))
                 row = current_st.fetchone()
                 if row:
@@ -2236,7 +2645,7 @@ def register_routes(app):
                     feedback_type = 'success'
                     sync_to_json()
             elif action == 'delete_staff':
-                staff_id = int(request.form.get('staff_id', 0))
+                staff_id = _safe_int(request.form.get('staff_id', 0))
                 cur.execute("DELETE FROM users WHERE id = ? AND role = 'staff'", (staff_id,))
                 conn.commit()
                 feedback = 'Staff account deleted successfully.'
@@ -2378,6 +2787,40 @@ def register_routes(app):
             all_txs = [t for t in all_txs if resident_matches_barangays(t.get('resident_barangay'), [selected_barangay])]
             all_redemptions = [r for r in all_redemptions if resident_matches_barangays(r.get('resident_barangay'), [selected_barangay])]
 
+        report_period = (request.args.get('period') or 'all').strip().lower()
+        if report_period not in ('all', 'daily', 'monthly', 'yearly'):
+            report_period = 'all'
+        report_period_val = (request.args.get('period_val') or '').strip()
+        report_period_label = 'All Time'
+        now_ref = datetime.now()
+        today_date = now_ref.strftime('%Y-%m-%d')
+        today_month = now_ref.strftime('%Y-%m')
+        today_year = now_ref.strftime('%Y')
+        if tab in ('reports', 'residents', 'staff', 'monitoring') and report_period != 'all':
+            if report_period == 'daily':
+                if len(report_period_val) < 10 or report_period_val[:10] > today_date:
+                    report_period_val = today_date
+                pref = report_period_val[:10]
+                report_period_label = f'Date: {pref}'
+            elif report_period == 'monthly':
+                if len(report_period_val) < 7 or report_period_val[:7] > today_month:
+                    report_period_val = today_month
+                pref = report_period_val[:7]
+                report_period_label = f'Month: {pref}'
+            else:
+                if len(report_period_val) < 4 or report_period_val[:4] > today_year:
+                    report_period_val = today_year
+                pref = report_period_val[:4]
+                report_period_label = f'Year: {pref}'
+            if tab in ('reports', 'monitoring'):
+                all_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(pref)]
+                if tab == 'reports':
+                    all_redemptions = [r for r in all_redemptions if str(r.get('created_at', '')).startswith(pref)]
+            elif tab == 'residents':
+                residents_list = [r for r in residents_list if str(r.get('created_at', '')).startswith(pref)]
+            elif tab == 'staff':
+                staff_list = [s for s in staff_list if str(s.get('created_at', '')).startswith(pref)]
+
         today_str = datetime.now().strftime('%Y-%m-%d')
         today_items = sum(int(t.get('quantity', 0)) for t in all_txs if str(t.get('created_at', '')).startswith(today_str))
         total_points = sum(int(t.get('points_earned', 0)) for t in all_txs)
@@ -2413,13 +2856,7 @@ def register_routes(app):
                 cat_breakdown['Glass']['qty'] += q
                 cat_breakdown['Glass']['points'] += pts
 
-        diverted_kg = round(
-            (cat_breakdown['Plastic']['qty'] * 0.035) +
-            (cat_breakdown['Metal']['qty'] * 0.015) +
-            (cat_breakdown['Paper']['qty'] * 1.0) +
-            (cat_breakdown['Glass']['qty'] * 0.25),
-            1
-        )
+        diverted_kg = compute_diverted_kg(all_txs)
 
         for k in cat_breakdown:
             cat_breakdown[k]['share'] = round((cat_breakdown[k]['qty'] / max(1, total_items_collected)) * 100, 1)
@@ -2435,17 +2872,18 @@ def register_routes(app):
             daily_timeline[dt]['points'] += int(t.get('points_earned', 0))
             daily_timeline[dt]['deposits'] += 1
 
-        if len(daily_timeline) < 5:
-            base_dates = ['2026-10-22', '2026-10-26', '2026-10-29', '2026-10-31', '2026-11-01']
-            for d in base_dates:
-                if d not in daily_timeline:
-                    daily_timeline[d] = {'items': 0, 'points': 0, 'deposits': 0}
-
-        sorted_dates = sorted(daily_timeline.keys())[-7:]
+        if not daily_timeline:
+            sorted_dates = [datetime.now().strftime('%Y-%m-%d')]
+            daily_timeline[sorted_dates[0]] = {'items': 0, 'points': 0, 'deposits': 0}
+        else:
+            sorted_dates = sorted(daily_timeline.keys())[-7:]
         timeline_labels = sorted_dates
         timeline_items = [daily_timeline[k]['items'] for k in sorted_dates]
         timeline_points = [daily_timeline[k]['points'] for k in sorted_dates]
         timeline_deposits = [daily_timeline[k]['deposits'] for k in sorted_dates]
+
+        real_daily_timeline = {k: v for k, v in daily_timeline.items() if v['items'] > 0 or v['points'] > 0 or v['deposits'] > 0}
+        forecast_data = compute_recycling_forecast(real_daily_timeline, days_ahead=7)
 
         res_activity = {}
         for t in all_txs:
@@ -2492,11 +2930,65 @@ def register_routes(app):
             x['share'] = round((x['qty'] / stream_total_qty) * 100, 1) if stream_total_qty > 0 else 0.0
         material_stream_performance.sort(key=lambda x: (-x['qty'], -x['points'], x['name']))
 
+        verified_residents_count = sum(1 for r in residents_list if int(r.get('is_verified') or 0) == 1 and (r.get('verification_status') or '').lower() == 'verified')
+        pending_verif_count = sum(1 for r in residents_list if (r.get('verification_status') or '').lower() == 'pending')
+        active_staff_count = sum(1 for s in staff_list if (s.get('status') or 'active') == 'active')
+        active_stations_count = sum(1 for st in all_stations if (st.get('status') or 'active') == 'active')
+        out_of_stock_rewards = sum(1 for rw in all_rewards if int(rw.get('stock') or 0) <= 0)
+        pending_vouchers = sum(1 for rd in all_redemptions if (rd.get('status') or '') in ('claimed', 'ready_for_pickup'))
+        avg_points_per_deposit = round(total_points / len(all_txs), 1) if all_txs else 0.0
+        total_resident_balance = sum(int(r.get('points') or 0) for r in residents_list)
+
+        heatmap_days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        heatmap_slots = ['Morning', 'Afternoon', 'Evening']
+        heatmap_grid = {slot: [0] * 7 for slot in heatmap_slots}
+        for t in all_txs:
+            raw_ts = (t.get('created_at') or '').strip()
+            if not raw_ts:
+                continue
+            dt_obj = None
+            for fmt in ('%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
+                try:
+                    dt_obj = datetime.strptime(raw_ts[:19], fmt)
+                    break
+                except ValueError:
+                    continue
+            if not dt_obj:
+                continue
+            day_idx = dt_obj.weekday()
+            hour = dt_obj.hour
+            if hour < 12:
+                slot = 'Morning'
+            elif hour < 18:
+                slot = 'Afternoon'
+            else:
+                slot = 'Evening'
+            heatmap_grid[slot][day_idx] += int(t.get('quantity') or 0)
+        heatmap_max = max((v for row in heatmap_grid.values() for v in row), default=0)
+        activity_heatmap = {
+            'days': heatmap_days,
+            'slots': heatmap_slots,
+            'rows': [
+                {'label': slot, 'values': heatmap_grid[slot]}
+                for slot in heatmap_slots
+            ],
+            'max': heatmap_max
+        }
+
         stats = {
             'today_items': today_items,
             'total_points_issued': total_points,
+            'total_resident_balance': total_resident_balance,
+            'total_deposits': len(all_txs),
+            'avg_points_per_deposit': avg_points_per_deposit,
             'total_redemptions': len(all_redemptions),
-            'recent_transactions': all_txs[:6],
+            'pending_vouchers': pending_vouchers,
+            'verified_residents': verified_residents_count,
+            'pending_verifications': pending_verif_count,
+            'active_staff_count': active_staff_count,
+            'active_stations_count': active_stations_count,
+            'out_of_stock_rewards': out_of_stock_rewards,
+            'recent_transactions': all_txs[:10],
             'material_counts': mat_counts,
             'total_items_collected': total_items_collected,
             'unique_participants': unique_participants,
@@ -2509,8 +3001,323 @@ def register_routes(app):
             'timeline_items': timeline_items,
             'timeline_points': timeline_points,
             'timeline_deposits': timeline_deposits,
+            'forecast': forecast_data,
+            'activity_heatmap': activity_heatmap,
             'top_recyclers': top_recyclers
         }
+
+        standards_payload = load_material_standards()
+        tx_missing_ts = sum(1 for t in all_txs if not (t.get('created_at') or '').strip())
+        tx_missing_mat = sum(1 for t in all_txs if not (t.get('material_name') or '').strip())
+        tx_non_pos_qty = sum(1 for t in all_txs if int(t.get('quantity') or 0) <= 0)
+        receipt_seen = set()
+        duplicate_receipts = 0
+        for t in all_txs:
+            rc = (t.get('receipt_no') or '').strip()
+            if rc and rc in receipt_seen:
+                duplicate_receipts += 1
+            elif rc:
+                receipt_seen.add(rc)
+        allowed_units_set = {'bottle', 'can', 'kg', 'piece'}
+        invalid_unit_materials = sum(1 for m in all_materials if (m.get('unit') or '').strip().lower() not in allowed_units_set)
+        kg_rated_materials = sum(1 for m in all_materials if (m.get('unit') or '').strip().lower() == 'kg')
+        counted_materials = len(all_materials) - kg_rated_materials
+
+        def _eval_series(series_vals):
+            n = len(series_vals)
+            if n < 2:
+                return {
+                    'n': n,
+                    'persistence': {'rmse': 0.0, 'mae': 0.0, 'mape': 0.0},
+                    'rolling7': {'rmse': 0.0, 'mae': 0.0, 'mape': 0.0},
+                    'linear': {'rmse': 0.0, 'mae': 0.0, 'mape': 0.0},
+                    'slope': 0.0,
+                    'r2': None
+                }
+            def _score(actuals, preds):
+                m = len(actuals)
+                if m == 0:
+                    return {'rmse': 0.0, 'mae': 0.0, 'mape': 0.0}
+                mae = sum(abs(a - p) for a, p in zip(actuals, preds)) / m
+                rmse = (sum((a - p) ** 2 for a, p in zip(actuals, preds)) / m) ** 0.5
+                nz = [(a, p) for a, p in zip(actuals, preds) if a > 0]
+                mape = (sum(abs(a - p) / a for a, p in nz) / len(nz) * 100.0) if nz else 0.0
+                return {'rmse': round(rmse, 2), 'mae': round(mae, 2), 'mape': round(mape, 1)}
+
+            p_act = series_vals[1:]
+            p_pred = series_vals[:-1]
+            r_pred = [sum(series_vals[max(0, i - 7):i]) / len(series_vals[max(0, i - 7):i]) for i in range(1, n)]
+            xs = list(range(n))
+            xm = sum(xs) / n
+            ym = sum(series_vals) / n
+            dn = sum((x - xm) ** 2 for x in xs)
+            sl = sum((x - xm) * (y - ym) for x, y in zip(xs, series_vals)) / dn if dn else 0.0
+            ic = ym - sl * xm
+            l_pred = [max(0.0, sl * x + ic) for x in xs]
+            ss_tot = sum((y - ym) ** 2 for y in series_vals)
+            ss_res = sum((y - p) ** 2 for y, p in zip(series_vals, l_pred))
+            r2 = round(1.0 - (ss_res / ss_tot), 3) if ss_tot > 0 else 1.0
+            return {
+                'n': n,
+                'persistence': _score(p_act, p_pred),
+                'rolling7': _score(p_act, r_pred),
+                'linear': _score(series_vals, l_pred),
+                'slope': round(sl, 3),
+                'r2': r2
+            }
+
+        sorted_real_dates = sorted(real_daily_timeline.keys())
+        real_items_series = [float(real_daily_timeline[d]['items']) for d in sorted_real_dates]
+        n_obs = len(real_items_series)
+        overall_eval = _eval_series(real_items_series)
+
+        eval_metrics = {
+            'active_days': n_obs,
+            'has_enough_data': n_obs >= 3,
+            'lr_mae': overall_eval['linear']['mae'] if n_obs >= 2 else None,
+            'lr_rmse': overall_eval['linear']['rmse'] if n_obs >= 2 else None,
+            'lr_mape': overall_eval['linear']['mape'] if n_obs >= 2 else None,
+            'lr_r2': overall_eval['r2'],
+            'naive_mae': overall_eval['persistence']['mae'] if n_obs >= 2 else None,
+            'naive_rmse': overall_eval['persistence']['rmse'] if n_obs >= 2 else None,
+            'slope': overall_eval['slope']
+        }
+
+        res_brgy_map = {r['id']: ((r.get('barangay') or '').strip() or 'Unassigned') for r in residents_list}
+        zone_daily = {}
+        for t in all_txs:
+            dt_key = str(t.get('created_at') or '')[:10]
+            if not dt_key:
+                continue
+            z_name = res_brgy_map.get(t.get('user_id'), 'Main Hub')
+            zone_daily.setdefault(z_name, {})
+            zone_daily[z_name][dt_key] = zone_daily[z_name].get(dt_key, 0.0) + float(t.get('quantity') or 0)
+        zone_labels = sorted(zone_daily.keys())
+        per_zone_eval = {
+            'labels': zone_labels,
+            'rmse': {
+                'persistence': [],
+                'rolling7': [],
+                'linear': []
+            },
+            'mae': {
+                'persistence': [],
+                'rolling7': [],
+                'linear': []
+            },
+            'mape': {
+                'persistence': [],
+                'rolling7': [],
+                'linear': []
+            }
+        }
+        for zn in zone_labels:
+            z_series = [zone_daily[zn][d] for d in sorted(zone_daily[zn].keys())]
+            ze = _eval_series(z_series)
+            for mk in ('rmse', 'mae', 'mape'):
+                per_zone_eval[mk]['persistence'].append(ze['persistence'][mk])
+                per_zone_eval[mk]['rolling7'].append(ze['rolling7'][mk])
+                per_zone_eval[mk]['linear'].append(ze['linear'][mk])
+
+        std_lookup = {
+            (s.get('category', '').lower(), s.get('unit', '').lower()): float(s.get('kg_per_unit') or 0.1)
+            for s in standards_payload.get('standards', [])
+        }
+        now_dt = datetime.now()
+        today_str = now_dt.strftime('%Y-%m-%d')
+        month_str = now_dt.strftime('%Y-%m')
+        year_str = now_dt.strftime('%Y')
+        if sorted_real_dates:
+            latest_day = sorted_real_dates[-1]
+            latest_month = latest_day[:7]
+            latest_year = latest_day[:4]
+        else:
+            latest_day, latest_month, latest_year = today_str, month_str, year_str
+
+        def _tx_kg(tx):
+            qty = float(tx.get('quantity') or 0)
+            if qty <= 0:
+                return 0.0
+            unit = (tx.get('unit') or '').strip().lower()
+            if unit == 'kg':
+                return qty
+            cat = _category_for_material_name(tx.get('material_name')).lower()
+            factor = std_lookup.get((cat, unit)) or std_lookup.get((cat, 'piece')) or 0.1
+            return qty * factor
+
+        def _agg_kg(prefix, label):
+            buckets = {}
+            for m in all_materials:
+                mn = (m.get('name') or '').strip()
+                if mn:
+                    buckets[mn] = {'kg': 0.0, 'unit': (m.get('unit') or 'piece')}
+            for t in all_txs:
+                ts = str(t.get('created_at') or '')
+                if not ts.startswith(prefix):
+                    continue
+                mn = (t.get('material_name') or 'Other').strip()
+                if mn not in buckets:
+                    buckets[mn] = {'kg': 0.0, 'unit': (t.get('unit') or 'piece')}
+                buckets[mn]['kg'] += _tx_kg(t)
+            lbls = list(buckets.keys())
+            vals = [round(buckets[k]['kg'], 2) for k in lbls]
+            units = [buckets[k]['unit'] for k in lbls]
+            return {
+                'period': label,
+                'labels': lbls,
+                'values': vals,
+                'units': units,
+                'total_kg': round(sum(vals), 2)
+            }
+
+        kg_comparison = {
+            'daily': _agg_kg(latest_day, f'Day: {latest_day}'),
+            'monthly': _agg_kg(latest_month, f'Month: {latest_month}'),
+            'yearly': _agg_kg(latest_year, f'Year: {latest_year}')
+        }
+
+        mat_names = [(m.get('name') or '').strip() for m in all_materials if (m.get('name') or '').strip()]
+        mat_colors = ['#0d6efd', '#198754', '#ff6b00', '#6f42c1', '#14b8a6', '#eab308']
+
+        def _grouped_series(slice_len):
+            period_map = {}
+            pts_map = {}
+            for t in all_txs:
+                ts = str(t.get('created_at') or '')
+                if len(ts) < slice_len:
+                    continue
+                pk = ts[:slice_len]
+                mn = (t.get('material_name') or 'Other').strip()
+                period_map.setdefault(pk, {name: 0.0 for name in mat_names})
+                period_map[pk][mn] = period_map[pk].get(mn, 0.0) + _tx_kg(t)
+                pts_map[pk] = pts_map.get(pk, 0) + int(t.get('points_earned') or 0)
+            p_labels = sorted(period_map.keys())
+            datasets = []
+            for idx, mn in enumerate(mat_names):
+                datasets.append({
+                    'label': mn,
+                    'data': [round(period_map[p].get(mn, 0.0), 2) for p in p_labels],
+                    'color': mat_colors[idx % len(mat_colors)]
+                })
+            totals = [round(sum(period_map[p].values()), 2) for p in p_labels]
+            if len(totals) >= 2:
+                max_i = totals.index(max(totals))
+                min_i = totals.index(min(totals))
+                interp = f"Highest collection: {p_labels[max_i]} ({totals[max_i]} kg). Lowest collection: {p_labels[min_i]} ({totals[min_i]} kg). Focus campaigns and pickup schedules around lower periods."
+            elif len(totals) == 1:
+                interp = f"Single period recorded ({p_labels[0]}: {totals[0]} kg). Log deposits across additional periods to compare increases or decreases."
+            else:
+                interp = "No collection records logged yet for this period view."
+            return {
+                'labels': p_labels,
+                'datasets': datasets,
+                'points': [pts_map.get(p, 0) for p in p_labels],
+                'totals_kg': totals,
+                'interpretation': interp
+            }
+
+        grouped_kg = {
+            'daily': _grouped_series(10),
+            'monthly': _grouped_series(7),
+            'yearly': _grouped_series(4)
+        }
+
+        mat_kg_totals = {mn: 0.0 for mn in mat_names}
+        for t in all_txs:
+            mn = (t.get('material_name') or '').strip()
+            if mn in mat_kg_totals:
+                mat_kg_totals[mn] += _tx_kg(t)
+        ranked_mats = sorted(mat_kg_totals.items(), key=lambda x: x[1], reverse=True)
+        most_collected = {'name': ranked_mats[0][0], 'kg': round(ranked_mats[0][1], 2)} if ranked_mats else {'name': 'N/A', 'kg': 0.0}
+        least_collected = {'name': ranked_mats[-1][0], 'kg': round(ranked_mats[-1][1], 2)} if ranked_mats else {'name': 'N/A', 'kg': 0.0}
+
+        metrics_charts = {
+            'forecast_overall': overall_eval,
+            'forecast_per_zone': per_zone_eval,
+            'kg_comparison': kg_comparison,
+            'grouped_kg': grouped_kg
+        }
+
+        metrics_audit = {
+            'total_records': len(residents_list) + len(staff_list) + len(all_txs) + len(all_redemptions) + len(all_materials) + len(all_rewards) + len(all_stations),
+            'residents_count': len(residents_list),
+            'staff_count': len(staff_list),
+            'transactions_count': len(all_txs),
+            'redemptions_count': len(all_redemptions),
+            'materials_count': len(all_materials),
+            'rewards_count': len(all_rewards),
+            'stations_count': len(all_stations),
+            'most_collected': most_collected,
+            'least_collected': least_collected,
+            'tx_missing_ts': tx_missing_ts,
+            'tx_missing_mat': tx_missing_mat,
+            'tx_non_pos_qty': tx_non_pos_qty,
+            'duplicate_receipts': duplicate_receipts,
+            'invalid_unit_materials': invalid_unit_materials,
+            'kg_rated_materials': kg_rated_materials,
+            'counted_materials': counted_materials,
+            'standards_count': len(standards_payload.get('standards', [])),
+            'eval': eval_metrics,
+            'charts': metrics_charts
+        }
+
+        handling_logs = []
+        logged_keys = set()
+        try:
+            raw_audits = [dict(r) for r in conn.execute("SELECT * FROM audit_logs ORDER BY created_at DESC, id DESC").fetchall()]
+            for a in raw_audits:
+                ts = str(a.get('created_at') or '')
+                if tab == 'monitoring' and report_period != 'all' and not ts.startswith(pref):
+                    continue
+                handling_logs.append({
+                    'timestamp': ts,
+                    'type': a.get('action_type') or 'Event',
+                    'reference': a.get('reference') or '-',
+                    'subject': a.get('subject') or 'Resident',
+                    'details': a.get('details') or '',
+                    'actor': a.get('actor') or 'System',
+                    'status': (a.get('status') or '').lower()
+                })
+                logged_keys.add((a.get('action_type'), a.get('reference'), (a.get('status') or '').lower()))
+        except Exception:
+            pass
+        for rd in all_redemptions:
+            ts = str(rd.get('created_at') or '')
+            st = (rd.get('status') or 'claimed').lower()
+            ref = rd.get('redemption_code') or '-'
+            if ('Reward Claim', ref, st) in logged_keys:
+                continue
+            if tab == 'monitoring' and report_period != 'all' and not ts.startswith(pref):
+                continue
+            handling_logs.append({
+                'timestamp': ts,
+                'type': 'Reward Claim',
+                'reference': ref,
+                'subject': rd.get('resident_name') or 'Resident',
+                'details': f"{rd.get('reward_title') or 'Reward'} (-{int(rd.get('points_spent') or 0):,} pts)",
+                'actor': 'System',
+                'status': st
+            })
+        for r in residents_list:
+            v_st = (r.get('verification_status') or '').lower()
+            if v_st not in ('verified', 'pending'):
+                continue
+            ref = r.get('qr_code') or '-'
+            if ('Verification', ref, v_st) in logged_keys:
+                continue
+            ts = str(r.get('verified_at') or r.get('created_at') or '')
+            if tab == 'monitoring' and report_period != 'all' and not ts.startswith(pref):
+                continue
+            handling_logs.append({
+                'timestamp': ts,
+                'type': 'Verification',
+                'reference': ref,
+                'subject': r.get('full_name') or 'Resident',
+                'details': f"{r.get('id_type') or 'ID'} · Brgy. {r.get('barangay') or 'Pinagkawitan'}",
+                'actor': r.get('verification_notes') or 'System',
+                'status': v_st
+            })
+        handling_logs.sort(key=lambda x: x['timestamp'], reverse=True)
 
         conn.close()
 
@@ -2529,7 +3336,44 @@ def register_routes(app):
             report_barangays=report_barangays,
             selected_barangay=selected_barangay,
             selected_barangay_label=selected_barangay_label,
-            stats=stats
+            report_period=report_period,
+            report_period_val=report_period_val,
+            report_period_label=report_period_label,
+            today_date=today_date,
+            today_month=today_month,
+            today_year=today_year,
+            stats=stats,
+            metrics_audit=metrics_audit,
+            handling_logs=handling_logs
+        )
+
+    @app.route('/api/material-standards')
+    def api_material_standards():
+        payload = load_material_standards()
+        cat_filter = (request.args.get('category') or '').strip().lower()
+        unit_filter = (request.args.get('unit') or '').strip().lower()
+        rows = payload.get('standards', [])
+        if cat_filter:
+            rows = [r for r in rows if (r.get('category') or '').strip().lower() == cat_filter]
+        if unit_filter:
+            rows = [r for r in rows if (r.get('unit') or '').strip().lower() == unit_filter]
+        return jsonify({
+            'success': True,
+            'source_title': payload.get('source_title'),
+            'source_url': payload.get('source_url'),
+            'count': len(rows),
+            'standards': rows
+        })
+
+    @app.route('/measurement-criteria')
+    def measurement_criteria():
+        payload = load_material_standards()
+        return render_template(
+            'measurement_criteria.html',
+            source_title=payload.get('source_title'),
+            source_url=payload.get('source_url'),
+            standards=payload.get('standards', []),
+            active_page='criteria'
         )
 
 
@@ -2569,9 +3413,10 @@ def register_routes(app):
     def api_deposit():
         payload = request.get_json(silent=True) or request.form
         qr_code = payload.get('qr_code', '').strip()
-        material_id = int(payload.get('material_id', 0))
-        quantity = max(1, int(payload.get('quantity', 1)))
-
+        try:
+            material_id = int(payload.get('material_id', 0))
+        except (TypeError, ValueError):
+            material_id = 0
         conn = get_db()
         cur = conn.cursor()
         resident = cur.execute("SELECT * FROM users WHERE qr_code = ?", (qr_code,)).fetchone()
@@ -2580,6 +3425,12 @@ def register_routes(app):
         if not resident or not material:
             conn.close()
             return jsonify({'success': False, 'message': 'Invalid resident QR or material ID'}), 400
+
+        max_qty = 50 if ((material['unit'] or '').strip().lower() == 'kg') else 100
+        quantity, qty_err = _parse_bounded_int(payload.get('quantity', 1), 1, max_qty, 'Quantity')
+        if qty_err:
+            conn.close()
+            return jsonify({'success': False, 'message': qty_err}), 400
 
         resident = dict(resident)
         if resident.get('role') == 'resident' and not (int(resident.get('is_verified') or 0) == 1 and (resident.get('verification_status') or '') == 'verified'):
@@ -2617,11 +3468,15 @@ def register_routes(app):
         if not user or user['role'] != 'admin':
             return redirect(url_for('login'))
         brgy = request.args.get('barangay', '').strip()
-        pdf_data = generate_participation_report_pdf(barangay=brgy)
+        period = request.args.get('period', 'all').strip().lower()
+        period_val = request.args.get('period_val', '').strip()
+        pdf_data = generate_participation_report_pdf(barangay=brgy, period=period, period_val=period_val)
         response = make_response(pdf_data)
         response.headers['Content-Type'] = 'application/pdf'
         disposition = 'attachment' if request.args.get('download') else 'inline'
         suffix = f"_{brgy.replace(' ', '_')}" if (brgy and brgy.lower() != 'all') else ''
+        if period != 'all' and period_val:
+            suffix += f"_{period_val.replace(' ', '_')}"
         response.headers['Content-Disposition'] = f'{disposition}; filename=Community_Participation_Report{suffix}.pdf'
         return response
 
@@ -2631,11 +3486,15 @@ def register_routes(app):
         if not user or user['role'] != 'admin':
             return redirect(url_for('login'))
         brgy = request.args.get('barangay', '').strip()
-        pdf_data = generate_materials_report_pdf(barangay=brgy)
+        period = request.args.get('period', 'all').strip().lower()
+        period_val = request.args.get('period_val', '').strip()
+        pdf_data = generate_materials_report_pdf(barangay=brgy, period=period, period_val=period_val)
         response = make_response(pdf_data)
         response.headers['Content-Type'] = 'application/pdf'
         disposition = 'attachment' if request.args.get('download') else 'inline'
         suffix = f"_{brgy.replace(' ', '_')}" if (brgy and brgy.lower() != 'all') else ''
+        if period != 'all' and period_val:
+            suffix += f"_{period_val.replace(' ', '_')}"
         response.headers['Content-Disposition'] = f'{disposition}; filename=Collected_Materials_Summary{suffix}.pdf'
         return response
 

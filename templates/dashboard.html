@@ -203,37 +203,46 @@
           </div>
         </div>
 
+        <style>
+          .eco-donut-wrap { position: relative; width: 168px; height: 168px; flex-shrink: 0; }
+          .eco-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+        </style>
         <div class="row g-2 mb-3">
-          <div class="col-lg-7">
+          <div class="col-lg-8">
             <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">My Recycling Activity Trend</h5>
-                  <p class="text-muted small mb-0">Daily recyclable volumes and EcoPoints earned.</p>
+                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity (Actual)</h5>
+                  <p class="text-muted small mb-0">Recorded daily totals from verified deposits.</p>
                 </div>
-                <span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">
-                  <i class="bi bi-graph-up me-1"></i>Live Trend
-                </span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Trend metric toggle">
+                  <button type="button" class="btn btn-success active" id="resTrendToggleItems">Items</button>
+                  <button type="button" class="btn btn-outline-success" id="resTrendTogglePoints">Points</button>
+                </div>
               </div>
-              <div style="height: 250px; position: relative;">
+              <div style="height: 255px; position: relative;">
                 <canvas id="residentLineChart"></canvas>
               </div>
             </div>
           </div>
 
-          <div class="col-lg-5">
+          <div class="col-lg-4">
             <div class="card rounded-1 border-0 shadow-sm p-4 h-100 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
                   <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Collected Streams</h5>
-                  <p class="text-muted small mb-0">Material share by category deposited.</p>
+                  <p class="text-muted small mb-0">Share of recyclables by material.</p>
                 </div>
-                <span class="badge text-success px-2 py-1 small">
-                  {{ user_stats.total_items }} Total Items
-                </span>
               </div>
-              <div style="height: 250px; position: relative;">
-                <canvas id="residentPieChart"></canvas>
+              <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap my-auto">
+                <div class="eco-donut-wrap">
+                  <canvas id="residentPieChart"></canvas>
+                  <div class="eco-donut-center">
+                    <div class="h4 fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(user_stats.total_items) }}</div>
+                    <div class="small text-muted" style="font-size: 0.72rem;">total units</div>
+                  </div>
+                </div>
+                <div class="flex-grow-1" style="min-width: 135px;" id="residentDonutLegend"></div>
               </div>
             </div>
           </div>
@@ -257,7 +266,7 @@
                 </div>
               {% else %}
                 <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0">
+                  <table class="table table-hover align-middle mb-0" id="resDashDepositsTable">
                     <thead class="table-light small">
                       <tr>
                         <th>Material & Receipt</th>
@@ -390,7 +399,7 @@
             </div>
           {% else %}
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
+              <table class="table table-hover align-middle mb-0" id="resDashClaimsTable">
                 <thead class="table-light small">
                   <tr>
                     <th>Date Claimed</th>
@@ -401,7 +410,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  {% for rd in user_redemptions[:8] %}
+                  {% for rd in user_redemptions[:5] %}
                     <tr>
                       <td class="text-muted small">{{ rd.created_at }}</td>
                       <td class="fw-semibold">
@@ -463,6 +472,21 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const chartDataEl = document.getElementById('residentChartData');
+  if (typeof DataTable !== 'undefined') {
+    ['resDashDepositsTable', 'resDashClaimsTable'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el || el.querySelector('tbody td[colspan]')) return;
+      el.classList.add('display', 'stripe', 'hover');
+      new DataTable('#' + id, {
+        paging: false,
+        searching: false,
+        info: false,
+        lengthChange: false,
+        order: [],
+        language: { emptyTable: 'No records available.' }
+      });
+    });
+  }
   let residentCharts = { dynamicMaterials: [], timelineLabels: [], timelineItems: [], timelinePoints: [] };
   if (chartDataEl) {
     try {
@@ -478,23 +502,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const pieEl = document.getElementById('residentPieChart');
   if (pieEl && typeof Chart !== 'undefined') {
-    if (pieEl.parentElement) {
-      pieEl.parentElement.style.height = Math.max(100, raceLabels.length * 26) + 'px';
-    }
+    const donutPalette = ['#198754', '#0d6efd', '#ff6b00', '#6f42c1', '#14b8a6', '#eab308'];
+    const donutLabels = dynMats.length ? dynMats.map(m => m.name) : ['No Data'];
+    const donutQtys = dynMats.length ? dynMats.map(m => m.qty) : [1];
+    const donutColors = dynMats.length ? donutLabels.map((_, i) => donutPalette[i % donutPalette.length]) : ['#e2e8f0'];
     new Chart(pieEl, {
-      type: 'bar',
+      type: 'doughnut',
       data: {
-        labels: raceLabels,
+        labels: donutLabels,
         datasets: [{
-          data: raceQtys,
-          backgroundColor: raceColors,
-          borderRadius: 6,
-          borderSkipped: false,
-          barThickness: 12
+          data: donutQtys,
+          backgroundColor: donutColors,
+          borderWidth: 2,
+          borderColor: '#ffffff',
+          hoverOffset: 4
         }]
       },
       options: {
-        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
@@ -503,57 +527,61 @@ document.addEventListener('DOMContentLoaded', function() {
             callbacks: {
               label: function(context) {
                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                const val = context.parsed.x || 0;
+                const val = context.parsed || 0;
                 const pct = total > 0 ? Math.round((val / total) * 100) : 0;
-                return ' ' + val + ' items (' + pct + '%)';
+                return ' ' + context.label + ': ' + val + ' (' + pct + '%)';
               }
             }
           }
         },
-        scales: {
-          x: {
-            display: false,
-            beginAtZero: true
-          },
-          y: {
-            grid: { display: false },
-            border: { display: false },
-            ticks: {
-              color: '#475569',
-              font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' }
-            }
-          }
-        }
+        cutout: '68%'
       }
     });
+    const resLegendEl = document.getElementById('residentDonutLegend');
+    if (resLegendEl) {
+      if (!dynMats.length) {
+        resLegendEl.innerHTML = '<div class="text-muted small text-center">No materials logged yet.</div>';
+      } else {
+        const total = donutQtys.reduce((a, b) => a + (Number(b) || 0), 0);
+        resLegendEl.innerHTML = dynMats.slice(0, 5).map((m, i) => {
+          const val = Number(m.qty) || 0;
+          const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+          return '<div class="d-flex align-items-center justify-content-between gap-2 mb-2 small">'
+            + '<span class="d-flex align-items-center gap-2 text-truncate">'
+            + '<span class="rounded-circle flex-shrink-0" style="width:9px;height:9px;background-color:' + donutColors[i] + ';"></span>'
+            + '<span class="text-dark fw-medium text-truncate">' + m.name + '</span></span>'
+            + '<span class="text-muted font-monospace flex-shrink-0">' + val + ' <span class="text-secondary">(' + pct + '%)</span></span>'
+            + '</div>';
+        }).join('');
+      }
+    }
   }
 
   const lineEl = document.getElementById('residentLineChart');
   if (lineEl && typeof Chart !== 'undefined') {
-    new Chart(lineEl, {
+    let rLabels = residentCharts.timelineLabels;
+    let rItems = residentCharts.timelineItems;
+    let rPoints = residentCharts.timelinePoints;
+    if (Array.isArray(rLabels) && rLabels.length === 1) {
+      rLabels = [rLabels[0] + ' Start', rLabels[0], rLabels[0] + ' End'];
+      rItems = [0, rItems[0] || 0, rItems[0] || 0];
+      rPoints = [0, rPoints[0] || 0, rPoints[0] || 0];
+    }
+    const resTrendChart = new Chart(lineEl, {
       type: 'line',
       data: {
-        labels: residentCharts.timelineLabels,
+        labels: rLabels,
         datasets: [
           {
-            label: 'Items Deposited',
-            data: residentCharts.timelineItems,
+            label: 'Actual Items',
+            data: rItems,
             borderColor: '#198754',
-            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            backgroundColor: 'rgba(25, 135, 84, 0.14)',
+            borderWidth: 2.5,
             fill: true,
             tension: 0.35,
-            pointRadius: 4,
+            pointRadius: 3.5,
             pointBackgroundColor: '#198754'
-          },
-          {
-            label: 'Points Earned',
-            data: residentCharts.timelinePoints,
-            borderColor: '#0d6efd',
-            backgroundColor: 'rgba(13, 110, 253, 0.05)',
-            fill: true,
-            tension: 0.35,
-            pointRadius: 4,
-            pointBackgroundColor: '#0d6efd'
           }
         ]
       },
@@ -563,8 +591,10 @@ document.addEventListener('DOMContentLoaded', function() {
         plugins: {
           legend: {
             position: 'top',
+            align: 'start',
             labels: {
-              boxWidth: 12,
+              usePointStyle: true,
+              boxWidth: 10,
               font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
             }
           }
@@ -582,6 +612,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
     });
+    const rBtnItems = document.getElementById('resTrendToggleItems');
+    const rBtnPoints = document.getElementById('resTrendTogglePoints');
+    if (rBtnItems && rBtnPoints) {
+      rBtnItems.addEventListener('click', function() {
+        rBtnItems.classList.add('btn-success', 'active');
+        rBtnItems.classList.remove('btn-outline-success');
+        rBtnPoints.classList.remove('btn-success', 'active');
+        rBtnPoints.classList.add('btn-outline-success');
+        resTrendChart.data.datasets[0].label = 'Actual Items';
+        resTrendChart.data.datasets[0].data = rItems;
+        resTrendChart.data.datasets[0].borderColor = '#198754';
+        resTrendChart.data.datasets[0].backgroundColor = 'rgba(25, 135, 84, 0.14)';
+        resTrendChart.data.datasets[0].pointBackgroundColor = '#198754';
+        resTrendChart.update();
+      });
+      rBtnPoints.addEventListener('click', function() {
+        rBtnPoints.classList.add('btn-success', 'active');
+        rBtnPoints.classList.remove('btn-outline-success');
+        rBtnItems.classList.remove('btn-success', 'active');
+        rBtnItems.classList.add('btn-outline-success');
+        resTrendChart.data.datasets[0].label = 'Actual Points';
+        resTrendChart.data.datasets[0].data = rPoints;
+        resTrendChart.data.datasets[0].borderColor = '#0d6efd';
+        resTrendChart.data.datasets[0].backgroundColor = 'rgba(13, 110, 253, 0.08)';
+        resTrendChart.data.datasets[0].pointBackgroundColor = '#0d6efd';
+        resTrendChart.update();
+      });
+    }
   }
 });
 </script>

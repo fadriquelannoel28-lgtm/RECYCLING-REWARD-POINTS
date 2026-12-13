@@ -1,0 +1,171 @@
+{
+  "source_title": "City of Seattle SPU — General Measurement Standards and Reporting Guidelines (Volume and Weight Conversion Factors for Recyclables)",
+  "source_url": "https://www.seattle.gov/documents/departments/spu/aboutus/reports/solid-waste/recycler-annual-reports/general-measurement-standards-reporting-guidelines_volume-weight-conversion-factors-recyclables.pdf#page=1",
+  "standards": [
+    {
+      "id": "pet_bottle_count",
+      "category": "Plastic Bottles",
+      "material_example": "PET soda / beverage bottle",
+      "unit": "bottle",
+      "kg_per_unit": 0.036,
+      "original_basis": "40 lbs / cubic yard (whole, loose PET)",
+      "suggested_points": 5,
+      "source": "City of Seattle SPU / EPA NRMRL (p. 2)",
+      "notes": "Estimated average per 500 ml - 1 L loose PET bottle (~500 bottles per yd³)."
+    },
+    {
+      "id": "pet_bottle_piece",
+      "category": "Plastic Bottles",
+      "material_example": "Plastic bottle / rigid container",
+      "unit": "piece",
+      "kg_per_unit": 0.036,
+      "original_basis": "40 lbs / cubic yard (whole, loose PET)",
+      "suggested_points": 5,
+      "source": "City of Seattle SPU / EPA NRMRL (p. 2)",
+      "notes": "Counted per individual bottle or container."
+    },
+    {
+      "id": "plastic_kg",
+      "category": "Plastic Bottles",
+      "material_example": "Bulk plastic bottles (weighed)",
+      "unit": "kg",
+      "kg_per_unit": 1.0,
+      "original_basis": "Direct station scale weight (1.0 kg = 1.0 kg)",
+      "suggested_points": 15,
+      "source": "Station Scale (SI Standard)",
+      "notes": "Most accurate measurement method for bulk deposits."
+    },
+    {
+      "id": "glass_bottle_count",
+      "category": "Glass Bottles",
+      "material_example": "Refillable glass bottle",
+      "unit": "bottle",
+      "kg_per_unit": 0.215,
+      "original_basis": "11.4 lbs / case of 24 bottles",
+      "suggested_points": 6,
+      "source": "City of Seattle SPU / NRC (p. 2)",
+      "notes": "Derived from 11.4 lbs × 0.453592 / 24 bottles = 0.215 kg/bottle."
+    },
+    {
+      "id": "glass_piece",
+      "category": "Glass Bottles",
+      "material_example": "Glass bottle / jar",
+      "unit": "piece",
+      "kg_per_unit": 0.215,
+      "original_basis": "11.4 lbs / case of 24 bottles",
+      "suggested_points": 6,
+      "source": "City of Seattle SPU / NRC (p. 2)",
+      "notes": "Counted per intact glass bottle."
+    },
+    {
+      "id": "glass_kg",
+      "category": "Glass Bottles",
+      "material_example": "Bulk glass bottles (weighed)",
+      "unit": "kg",
+      "kg_per_unit": 1.0,
+      "original_basis": "Direct station scale weight (1.0 kg = 1.0 kg)",
+      "suggested_points": 12,
+      "source": "Station Scale (SI Standard)",
+      "notes": "Recommended for mixed or large glass drop-offs."
+    },
+    {
+      "id": "metal_can_count",
+      "category": "Metal Cans",
+      "material_example": "Aluminum beverage can",
+      "unit": "can",
+      "kg_per_unit": 0.015,
+      "original_basis": "1.5 lbs / full grocery bag (~45 cans)",
+      "suggested_points": 8,
+      "source": "City of Seattle SPU / NRC (p. 1)",
+      "notes": "Derived from 1.5 lbs × 0.453592 / 45 cans ≈ 0.015 kg/can."
+    },
+    {
+      "id": "metal_piece",
+      "category": "Metal Cans",
+      "material_example": "Aluminum / tin can",
+      "unit": "piece",
+      "kg_per_unit": 0.015,
+      "original_basis": "1.5 lbs / full grocery bag (~45 cans)",
+      "suggested_points": 8,
+      "source": "City of Seattle SPU / NRC (p. 1)",
+      "notes": "Counted per individual can."
+    },
+    {
+      "id": "metal_kg",
+      "category": "Metal Cans",
+      "material_example": "Bulk scrap metal / cans (weighed)",
+      "unit": "kg",
+      "kg_per_unit": 1.0,
+      "original_basis": "Direct station scale weight (1.0 kg = 1.0 kg)",
+      "suggested_points": 20,
+      "source": "Station Scale (SI Standard)",
+      "notes": "Direct weight preferred for crushed or mixed metal."
+    },
+    {
+      "id": "paper_kg",
+      "category": "Paper & Cardboard",
+      "material_example": "Corrugated cardboard / mixed paper",
+      "unit": "kg",
+      "kg_per_unit": 1.0,
+      "original_basis": "Direct station scale weight (1.0 kg = 1.0 kg)",
+      "suggested_points": 4,
+      "source": "Station Scale (SI Standard)",
+      "notes": "Replaces ambiguous 'bundle' unit for fair weighing."
+    },
+    {
+      "id": "paper_piece",
+      "category": "Paper & Cardboard",
+      "material_example": "Flattened carton / large box",
+      "unit": "piece",
+      "kg_per_unit": 0.18,
+      "original_basis": "400 lbs / cubic yard (corrugated cardboard)",
+      "suggested_points": 3,
+      "source": "City of Seattle SPU / EPA NRMRL (p. 1)",
+      "notes": "Use kg whenever a station scale is available."
+    },
+    {
+      "id": "ewaste_kg",
+      "category": "Electronic Waste",
+      "material_example": "Copper wire / small e-waste scrap",
+      "unit": "kg",
+      "kg_per_unit": 1.0,
+      "original_basis": "Direct station scale weight (1.0 kg = 1.0 kg)",
+      "suggested_points": 12,
+      "source": "Station Scale (SI Standard)",
+      "notes": "Recommended for wires, boards, and dismantled components."
+    },
+    {
+      "id": "ewaste_piece",
+      "category": "Electronic Waste",
+      "material_example": "CPU / 15-in monitor (whole unit)",
+      "unit": "piece",
+      "kg_per_unit": 13.61,
+      "original_basis": "30 lbs / unit (CPU or 15-in monitor)",
+      "suggested_points": 50,
+      "source": "City of Seattle SPU / WA Ecology (p. 1)",
+      "notes": "For whole desktop/monitor devices; use kg for smaller parts."
+    },
+    {
+      "id": "other_kg",
+      "category": "Other Recyclables",
+      "material_example": "Mixed accepted recyclables (weighed)",
+      "unit": "kg",
+      "kg_per_unit": 1.0,
+      "original_basis": "Direct station scale weight (1.0 kg = 1.0 kg)",
+      "suggested_points": 5,
+      "source": "Station Scale (SI Standard)",
+      "notes": "Scale weight avoids inconsistent manual estimates."
+    },
+    {
+      "id": "other_piece",
+      "category": "Other Recyclables",
+      "material_example": "Accepted recyclable item (counted)",
+      "unit": "piece",
+      "kg_per_unit": 0.1,
+      "original_basis": "Conservative per-piece estimate",
+      "suggested_points": 3,
+      "source": "EcoCoins Station Policy",
+      "notes": "Default fallback when item cannot be weighed."
+    }
+  ]
+}

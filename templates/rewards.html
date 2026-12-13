@@ -154,12 +154,36 @@
       </div>
     {% endif %}
 
-    <div class="d-flex flex-wrap gap-2 mb-4 filter-container">
-      <button type="button" class="btn btn-sm btn-success filter-btn active" data-filter="all">All</button>
-      <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Food Staples">Food Staples (Bigas, Noodles)</button>
-      <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Canned Goods">Canned Goods (Delata)</button>
-      <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Merchandise">Merchandise (Tote Bag, Payong)</button>
-      <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Household">Household Goods</button>
+    <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2 mb-4">
+      <div class="d-none d-md-flex flex-wrap gap-2 filter-container">
+        <button type="button" class="btn btn-sm btn-success filter-btn active" data-filter="all">All</button>
+        <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Food Staples">Food Staples (Bigas, Noodles)</button>
+        <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Canned Goods">Canned Goods (Delata)</button>
+        <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Merchandise">Merchandise (Tote Bag, Payong)</button>
+        <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="Household">Household Goods</button>
+      </div>
+      <div class="d-md-none">
+        <select id="rewardCategoryMobileSelect" class="form-select eco-filter-select w-100" aria-label="Filter rewards by category">
+          <option value="all" selected>All</option>
+          <option value="Food Staples">Food Staples (Bigas, Noodles)</option>
+          <option value="Canned Goods">Canned Goods (Delata)</option>
+          <option value="Merchandise">Merchandise (Tote Bag, Payong)</option>
+          <option value="Household">Household Goods</option>
+        </select>
+      </div>
+      <div class="eco-dt-pill" style="min-width: 0; max-width: 100%;">
+        <div class="dt-search">
+          <input type="search" id="rewardCatalogSearch" class="dt-input" placeholder="Search rewards" aria-label="Search rewards">
+        </div>
+        <div class="dt-length">
+          <select id="rewardCatalogPerPage" class="dt-input" aria-label="Rewards per page">
+            <option value="all">All</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+          </select>
+        </div>
+      </div>
     </div>
 
     <div class="row g-4 mb-5">
@@ -167,7 +191,7 @@
         {% set cost = r.points_required %}
         {% set can_afford = (user_points >= cost) %}
         {% set needed = cost - user_points %}
-        <div class="col-md-6 col-lg-4 filter-item" data-category="{{ r.category }}">
+        <div class="col-md-6 col-lg-4 filter-item" data-category="{{ r.category }}" data-search="{{ r.title }} {{ r.category }} {{ r.partner_name or 'Barangay Program' }}">
           <div class="card rounded-1 shadow-sm h-100 d-flex flex-column justify-content-between p-3 gap-2 mb-3">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-3">
@@ -240,6 +264,19 @@
       {% endfor %}
     </div>
 
+    <div id="rewardCatalogPagination" class="d-none d-flex flex-wrap justify-content-between align-items-center gap-2 mb-5 pt-2">
+      <div class="text-muted small" id="rewardCatalogInfo"></div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3" id="rewardCatalogPrev" disabled>
+          <i class="bi bi-arrow-left me-1"></i>Prev
+        </button>
+        <span class="small fw-semibold text-muted px-2" id="rewardCatalogPageLabel">Page 1 of 1</span>
+        <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3" id="rewardCatalogNext" disabled>
+          Next<i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+
     {% if current_user and redemptions %}
       <div class="card rounded-1 shadow-sm p-4 gap-2 mb-3">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -252,7 +289,7 @@
           </a>
         </div>
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0" id="rewardsRecentVouchersTable">
             <thead class="table-light">
               <tr>
                 <th>Date Claimed</th>
@@ -344,7 +381,50 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const filterBtns = document.querySelectorAll('.filter-btn');
-  const items = document.querySelectorAll('.filter-item');
+  const items = Array.from(document.querySelectorAll('.filter-item'));
+  const catalogSearch = document.getElementById('rewardCatalogSearch');
+  const catalogPerPage = document.getElementById('rewardCatalogPerPage');
+  const catalogPag = document.getElementById('rewardCatalogPagination');
+  const catalogInfo = document.getElementById('rewardCatalogInfo');
+  const catalogPageLabel = document.getElementById('rewardCatalogPageLabel');
+  const catalogPrev = document.getElementById('rewardCatalogPrev');
+  const catalogNext = document.getElementById('rewardCatalogNext');
+  let activeFilter = 'all';
+  let currentPage = 1;
+
+  function applyRewardFilters(resetPage) {
+    if (resetPage) currentPage = 1;
+    const q = catalogSearch ? catalogSearch.value.trim().toLowerCase() : '';
+    const matched = items.filter(item => {
+      const catMatch = (activeFilter === 'all' || item.getAttribute('data-category') === activeFilter);
+      const text = (item.getAttribute('data-search') || item.textContent || '').toLowerCase();
+      return catMatch && (!q || text.includes(q));
+    });
+    const perPageVal = catalogPerPage ? catalogPerPage.value : 'all';
+    const perPage = perPageVal === 'all' ? matched.length || 1 : (parseInt(perPageVal, 10) || 10);
+    const totalPages = Math.max(1, Math.ceil(matched.length / perPage));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * perPage;
+    const endIdx = perPageVal === 'all' ? matched.length : startIdx + perPage;
+
+    items.forEach(item => { item.style.display = 'none'; });
+    matched.slice(startIdx, endIdx).forEach(item => { item.style.display = 'block'; });
+
+    if (catalogPag) {
+      if (perPageVal === 'all' || matched.length === 0) {
+        catalogPag.classList.add('d-none');
+      } else {
+        catalogPag.classList.remove('d-none');
+        const showingTo = Math.min(endIdx, matched.length);
+        if (catalogInfo) catalogInfo.textContent = 'Showing ' + (startIdx + 1) + ' to ' + showingTo + ' of ' + matched.length + ' rewards';
+        if (catalogPageLabel) catalogPageLabel.textContent = 'Page ' + currentPage + ' of ' + totalPages;
+        if (catalogPrev) catalogPrev.disabled = (currentPage <= 1);
+        if (catalogNext) catalogNext.disabled = (currentPage >= totalPages);
+      }
+    }
+  }
+
+  const mobileCategorySelect = document.getElementById('rewardCategoryMobileSelect');
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', function() {
@@ -354,17 +434,56 @@ document.addEventListener('DOMContentLoaded', function() {
       });
       this.classList.remove('btn-outline-success');
       this.classList.add('btn-success', 'active');
-
-      const filter = this.getAttribute('data-filter');
-      items.forEach(item => {
-        if (filter === 'all' || item.getAttribute('data-category') === filter) {
-          item.style.display = 'block';
-        } else {
-          item.style.display = 'none';
-        }
-      });
+      activeFilter = this.getAttribute('data-filter');
+      if (mobileCategorySelect) mobileCategorySelect.value = activeFilter;
+      applyRewardFilters(true);
     });
   });
+
+  if (mobileCategorySelect) {
+    mobileCategorySelect.addEventListener('change', function() {
+      activeFilter = this.value;
+      filterBtns.forEach(b => {
+        const isMatch = (b.getAttribute('data-filter') === activeFilter);
+        b.classList.toggle('btn-success', isMatch);
+        b.classList.toggle('active', isMatch);
+        b.classList.toggle('btn-outline-success', !isMatch);
+      });
+      applyRewardFilters(true);
+    });
+  }
+
+  if (catalogSearch) {
+    catalogSearch.addEventListener('input', function() { applyRewardFilters(true); });
+  }
+  if (catalogPerPage) {
+    catalogPerPage.addEventListener('change', function() { applyRewardFilters(true); });
+  }
+  if (catalogPrev) {
+    catalogPrev.addEventListener('click', function() {
+      if (currentPage > 1) { currentPage -= 1; applyRewardFilters(false); }
+    });
+  }
+  if (catalogNext) {
+    catalogNext.addEventListener('click', function() {
+      currentPage += 1;
+      applyRewardFilters(false);
+    });
+  }
+  applyRewardFilters(true);
+
+  const vouchersTbl = document.getElementById('rewardsRecentVouchersTable');
+  if (typeof DataTable !== 'undefined' && vouchersTbl && !vouchersTbl.querySelector('tbody td[colspan]')) {
+    vouchersTbl.classList.add('display', 'stripe', 'hover');
+    new DataTable('#rewardsRecentVouchersTable', {
+      paging: false,
+      searching: false,
+      info: false,
+      lengthChange: false,
+      order: [],
+      language: { emptyTable: 'No claimed vouchers yet.' }
+    });
+  }
 
   const redeemButtons = document.querySelectorAll('.btn-redeem');
   redeemButtons.forEach(btn => {

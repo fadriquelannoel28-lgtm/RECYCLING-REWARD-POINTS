@@ -278,7 +278,11 @@ a.btn-lg {
 
 @media (min-width: 992px) {
   .admin-sidebar {
-    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    align-self: flex-start;
   }
 }
 

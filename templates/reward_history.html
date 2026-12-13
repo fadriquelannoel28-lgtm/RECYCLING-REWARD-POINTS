@@ -46,7 +46,7 @@
         {% endif %}
 
         <div class="card rounded-1 border-0 shadow-sm p-4 bg-white gap-2 mb-3">
-          {% if not redemptions %}
+          {% if not redemptions and rh_period == 'all' %}
             <div class="text-center py-5">
               <span class="eco-brand-badge fs-1 mb-3 d-inline-flex" style="width: 72px; height: 72px;">
                 <i class="bi bi-gift"></i>
@@ -56,23 +56,30 @@
               <a href="{{ url_for('rewards') }}" class="btn btn-accent px-4 btn-pill">Browse Rewards Catalog</a>
             </div>
           {% else %}
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-              <div class="d-flex flex-wrap gap-2 filter-container" data-target="#rewardClaimsTable">
-                <button type="button" class="btn btn-sm btn-success filter-btn active" data-filter="all">All Claims</button>
-                <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="ready">Ready for Handover</button>
-                <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="released">Released</button>
-                <button type="button" class="btn btn-sm btn-outline-success filter-btn" data-filter="received">Received</button>
-              </div>
-              <div class="input-group input-group-sm" style="max-width: 280px;">
-                <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-                  <i class="bi bi-search text-muted"></i>
-                </span>
-                <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search reward or voucher..." data-target="#rewardClaimsTable">
-              </div>
+            <div class="eco-toolbar-3col mb-3">
+              <div id="rewardClaimsSearchSlot"></div>
+              <select id="rewardStatusSelect" class="form-select eco-filter-select" aria-label="Filter claims by status">
+                <option value="all" selected>All Claims</option>
+                <option value="ready">Ready for Handover</option>
+                <option value="released">Released</option>
+                <option value="received">Received</option>
+              </select>
+              <form action="{{ url_for('reward_history') }}" method="GET" class="m-0 js-rh-period-form">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text text-success"><i class="bi bi-calendar3"></i></span>
+                  <select name="period" class="form-select fw-semibold js-period-mode">
+                    <option value="all" {% if rh_period == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="daily" {% if rh_period == 'daily' %}selected{% endif %}>By Date</option>
+                    <option value="monthly" {% if rh_period == 'monthly' %}selected{% endif %}>By Month</option>
+                    <option value="yearly" {% if rh_period == 'yearly' %}selected{% endif %}>By Year</option>
+                  </select>
+                  <input type="{{ 'date' if rh_period == 'daily' else ('month' if rh_period == 'monthly' else ('number' if rh_period == 'yearly' else 'text')) }}" name="period_val" value="{{ rh_period_val }}" class="form-control js-period-val {% if rh_period == 'all' %}d-none{% endif %}" placeholder="YYYY" min="2020" max="{{ today_date if rh_period == 'daily' else (today_month if rh_period == 'monthly' else today_year) }}">
+                </div>
+              </form>
             </div>
 
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0" id="rewardClaimsTable" data-paginate="true" data-page-size="15">
+              <table class="table table-hover align-middle mb-0" id="rewardClaimsTable">
                 <thead class="table-light">
                   <tr>
                     <th>Voucher Code</th>
@@ -84,79 +91,70 @@
                   </tr>
                 </thead>
                 <tbody>
-                  {% for rd in redemptions %}
-                    {% if rd.status == 'received' %}
-                      {% set cat = 'received' %}
-                    {% elif rd.status == 'released' %}
-                      {% set cat = 'released' %}
-                    {% else %}
-                      {% set cat = 'ready' %}
-                    {% endif %}
-                    <tr class="table-row-item filter-item" data-category="{{ cat }}" data-search="{{ rd.redemption_code }} {{ rd.reward_title }} {{ rd.points_spent }} {{ rd.created_at }} {{ cat }}">
-                      <td>
-                        <span class="badge bg-light text-dark border font-monospace fs-6 px-2.5 py-1">
-                          {{ rd.redemption_code }}
-                        </span>
-                      </td>
-                      <td>
-                        <div class="d-flex align-items-center gap-2">
-                          <span class="eco-icon-tile tile-mint" style="width: 32px; height: 32px;">
-                            <i class="bi bi-gift-fill" style="font-size: 0.9rem;"></i>
-                          </span>
-                          <span class="fw-semibold text-dark">{{ rd.reward_title }}</span>
-                        </div>
-                      </td>
-                      <td class="text-success fw-bold">{{ "{:,}".format(rd.points_spent) }} pts</td>
-                      <td class="text-muted small">{{ rd.created_at }}</td>
-                      <td>
-                        {% if rd.status == 'received' %}
-                          <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1 rounded-pill">
-                            <i class="bi bi-check2-all me-1"></i>Received
-                          </span>
-                        {% elif rd.status == 'released' %}
-                          <span class="badge bg-info-subtle text-info border border-info px-2.5 py-1 rounded-pill">
-                            <i class="bi bi-box-seam me-1"></i>Released by Staff
-                          </span>
-                        {% else %}
-                          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2.5 py-1 rounded-pill">
-                            <i class="bi bi-hourglass-split me-1"></i>Ready for Handover
-                          </span>
-                        {% endif %}
-                      </td>
-                      <td class="text-end">
-                        {% if rd.status == 'released' %}
-                          <form action="{{ url_for('confirm_received') }}" method="POST" class="d-inline m-0" data-confirm-modal="true" data-confirm-title="Confirm Reward Received" data-confirm-message="Are you sure you have received {{ rd.reward_title }} from the Barangay Station?" data-confirm-btn="Confirm Received" data-confirm-color="btn-success">
-                            <input type="hidden" name="redemption_id" value="{{ rd.id }}">
-                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" data-confirm-modal="true">
-                              <i class="bi bi-check2-circle"></i>
-                              <span>Confirm Received</span>
-                            </button>
-                          </form>
-                        {% elif rd.status == 'received' %}
-                          <span class="text-success small fw-semibold"><i class="bi bi-check2-all me-1"></i>Handed Over</span>
-                        {% else %}
-                          <span class="text-muted small">Pickup at Station</span>
-                        {% endif %}
-                      </td>
+                  {% if not redemptions %}
+                    <tr>
+                      <td colspan="6" class="text-center py-4 text-muted">No reward claims found for the selected period.</td>
                     </tr>
-                  {% endfor %}
+                  {% else %}
+                    {% for rd in redemptions %}
+                      {% if rd.status == 'received' %}
+                        {% set cat = 'received' %}
+                      {% elif rd.status == 'released' %}
+                        {% set cat = 'released' %}
+                      {% else %}
+                        {% set cat = 'ready' %}
+                      {% endif %}
+                      <tr class="table-row-item filter-item" data-category="{{ cat }}" data-search="{{ rd.redemption_code }} {{ rd.reward_title }} {{ rd.points_spent }} {{ rd.created_at }} {{ cat }}">
+                        <td>
+                          <span class="badge bg-light text-dark border font-monospace fs-6 px-2.5 py-1">
+                            {{ rd.redemption_code }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="eco-icon-tile tile-mint" style="width: 32px; height: 32px;">
+                              <i class="bi bi-gift-fill" style="font-size: 0.9rem;"></i>
+                            </span>
+                            <span class="fw-semibold text-dark">{{ rd.reward_title }}</span>
+                          </div>
+                        </td>
+                        <td class="text-success fw-bold">{{ "{:,}".format(rd.points_spent) }} pts</td>
+                        <td class="text-muted small">{{ rd.created_at }}</td>
+                        <td>
+                          {% if rd.status == 'received' %}
+                            <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1 rounded-pill">
+                              <i class="bi bi-check2-all me-1"></i>Received
+                            </span>
+                          {% elif rd.status == 'released' %}
+                            <span class="badge bg-info-subtle text-info border border-info px-2.5 py-1 rounded-pill">
+                              <i class="bi bi-box-seam me-1"></i>Released by Staff
+                            </span>
+                          {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2.5 py-1 rounded-pill">
+                              <i class="bi bi-hourglass-split me-1"></i>Ready for Handover
+                            </span>
+                          {% endif %}
+                        </td>
+                        <td class="text-end">
+                          {% if rd.status == 'released' %}
+                            <form action="{{ url_for('confirm_received') }}" method="POST" class="d-inline m-0" data-confirm-modal="true" data-confirm-title="Confirm Reward Received" data-confirm-message="Are you sure you have received {{ rd.reward_title }} from the Barangay Station?" data-confirm-btn="Confirm Received" data-confirm-color="btn-success">
+                              <input type="hidden" name="redemption_id" value="{{ rd.id }}">
+                              <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" data-confirm-modal="true">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Confirm Received</span>
+                              </button>
+                            </form>
+                          {% elif rd.status == 'received' %}
+                            <span class="text-success small fw-semibold"><i class="bi bi-check2-all me-1"></i>Handed Over</span>
+                          {% else %}
+                            <span class="text-muted small">Pickup at Station</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  {% endif %}
                 </tbody>
               </table>
-            </div>
-
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top pagination-container" data-target="#rewardClaimsTable">
-              <div class="text-muted small pagination-info">
-                Showing 1 to {{ 15 if redemptions|length > 15 else redemptions|length }} of {{ redemptions|length }} entries
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-prev" disabled>
-                  <i class="bi bi-arrow-left me-1"></i> Prev
-                </button>
-                <span class="small fw-semibold text-muted px-2 pagination-page-indicator">Page 1 of 1</span>
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-next" {% if redemptions|length <= 15 %}disabled{% endif %}>
-                  Next <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
             </div>
           {% endif %}
         </div>
@@ -164,4 +162,84 @@
     </div>
   </div>
 </main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const el = document.getElementById('rewardClaimsTable');
+  const rcSlot = document.getElementById('rewardClaimsSearchSlot');
+  if (typeof DataTable !== 'undefined' && el && !el.querySelector('tbody td[colspan]')) {
+    el.classList.add('display', 'stripe', 'hover');
+    new DataTable('#rewardClaimsTable', {
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      columnDefs: [{ orderable: false, targets: -1 }],
+      language: {
+        searchPlaceholder: 'Search reward',
+        emptyTable: 'No reward claims yet.'
+      }
+    });
+    const rcWrap = el.closest('.dt-container');
+    const rcRow = rcWrap ? rcWrap.querySelector('.dt-layout-row:first-child') : null;
+    const rcSearch = rcRow ? rcRow.querySelector('.dt-search') : null;
+    const rcLen = rcRow ? rcRow.querySelector('.dt-length') : null;
+    if (rcSearch && rcLen && rcSlot) {
+      const pill = document.createElement('div');
+      pill.className = 'eco-dt-pill';
+      pill.appendChild(rcSearch);
+      pill.appendChild(rcLen);
+      rcSlot.appendChild(pill);
+      if (rcRow) rcRow.classList.add('d-none');
+    }
+  } else if (rcSlot && !rcSlot.querySelector('.eco-dt-pill')) {
+    rcSlot.innerHTML = '<div class="eco-dt-pill"><div class="dt-search"><input type="search" class="dt-input" placeholder="Search reward" disabled></div><div class="dt-length"><select class="dt-input" disabled><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div></div>';
+  }
+  const statusSel = document.getElementById('rewardStatusSelect');
+  if (statusSel && el) {
+    statusSel.addEventListener('change', function() {
+      const val = this.value;
+      el.querySelectorAll('tbody tr').forEach(function(tr) {
+        if (tr.querySelector('td[colspan]')) return;
+        const cat = (tr.getAttribute('data-category') || '').toLowerCase();
+        tr.style.display = (val === 'all' || cat === val) ? '' : 'none';
+      });
+    });
+  }
+  document.querySelectorAll('.js-rh-period-form').forEach(function(formEl) {
+    const modeEl = formEl.querySelector('.js-period-mode');
+    const valEl = formEl.querySelector('.js-period-val');
+    if (!modeEl || !valEl) return;
+    modeEl.addEventListener('change', function() {
+      const m = this.value;
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      if (m === 'all') {
+        valEl.classList.add('d-none');
+        valEl.value = '';
+        valEl.removeAttribute('max');
+      } else if (m === 'daily') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'date';
+        valEl.max = yyyy + '-' + mm + '-' + dd;
+        valEl.value = yyyy + '-' + mm + '-' + dd;
+      } else if (m === 'monthly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'month';
+        valEl.max = yyyy + '-' + mm;
+        valEl.value = yyyy + '-' + mm;
+      } else if (m === 'yearly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'number';
+        valEl.max = yyyy;
+        valEl.value = yyyy;
+      }
+      formEl.submit();
+    });
+    valEl.addEventListener('change', function() {
+      if (this.max && this.value && this.value > this.max) this.value = this.max;
+      if (this.value) formEl.submit();
+    });
+  });
+});
+</script>
 {% endblock %}

@@ -55,6 +55,242 @@
   </script>
   <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link href="https://cdn.datatables.net/v/dt/dt-3.1.5/datatables.min.css" rel="stylesheet">
+  <style>
+    .eco-donut-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+    }
+    .eco-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .dt-container .dt-layout-row {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 0.75rem !important;
+      margin-bottom: 0.75rem !important;
+    }
+    .dt-container .dt-layout-row:last-child {
+      margin-top: 0.75rem !important;
+      margin-bottom: 0 !important;
+    }
+    .dt-container .dt-layout-start {
+      margin-right: auto !important;
+    }
+    .dt-container .dt-layout-end {
+      margin-left: auto !important;
+    }
+    .eco-dt-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 9999px !important;
+      background-color: #ffffff !important;
+      height: 36px !important;
+      overflow: hidden !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .eco-dt-pill:focus-within {
+      border-color: #198754 !important;
+      box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14) !important;
+    }
+    .dt-container .eco-dt-pill .dt-search input.dt-input {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      height: 34px !important;
+      width: 190px !important;
+      padding: 0.3rem 0.6rem 0.3rem 2.1rem !important;
+      background-color: transparent !important;
+    }
+    .dt-container .eco-dt-pill .dt-search input.dt-input:focus {
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .dt-container .eco-dt-pill .dt-length {
+      border-left: 1px solid #cbd5e1 !important;
+      padding-left: 0.25rem !important;
+      padding-right: 0.35rem !important;
+      height: 22px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+    .dt-container .eco-dt-pill .dt-length select.dt-input {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      background-color: transparent !important;
+      padding: 2px 6px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      height: auto !important;
+    }
+    .dt-container .dt-length label {
+      font-size: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      margin: 0 !important;
+    }
+    .dt-container .dt-length select.dt-input {
+      font-size: 0.85rem !important;
+      border-radius: 9999px !important;
+      padding: 4px 10px !important;
+      border: 1px solid #cbd5e1 !important;
+      background-color: #ffffff !important;
+    }
+    .dt-container .dt-search label {
+      font-size: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      margin: 0 !important;
+    }
+    .dt-container .dt-search input.dt-input {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 9999px !important;
+      padding: 0.38rem 0.95rem 0.38rem 2.2rem !important;
+      height: 36px !important;
+      width: 220px !important;
+      max-width: 100% !important;
+      font-size: 0.85rem !important;
+      background-color: #ffffff !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: 0.8rem center !important;
+      background-size: 14px 14px !important;
+      color: #1e293b !important;
+      margin-left: 0 !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .dt-container .dt-search input.dt-input:focus {
+      border-color: #198754 !important;
+      box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14) !important;
+      outline: none !important;
+    }
+    .dt-container .dt-search input.dt-input,
+    .js-period-filter-form .input-group-text,
+    .js-period-filter-form .form-select,
+    .js-period-filter-form .form-control,
+    .dt-toolbar-stat-badge {
+      height: 36px !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      font-size: 0.875rem !important;
+      line-height: 1.4 !important;
+      box-sizing: border-box !important;
+    }
+    .js-period-filter-form .input-group-text,
+    .js-period-filter-form .form-select,
+    .js-period-filter-form .form-control {
+      border-color: #aaa !important;
+    }
+    .dt-toolbar-stat-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      padding-left: 0.75rem !important;
+      padding-right: 0.75rem !important;
+      border-radius: 3px !important;
+      font-weight: 600 !important;
+    }
+    .js-period-filter-form .input-group-text {
+      border-radius: 3px 0 0 3px !important;
+    }
+    .js-period-filter-form .js-period-val,
+    .js-period-filter-form .js-period-mode {
+      border-radius: 0 3px 3px 0 !important;
+    }
+    .js-period-filter-form .js-period-mode:has(+ .js-period-val:not(.d-none)) {
+      border-radius: 0 !important;
+    }
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    .table-responsive {
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 767.98px) {
+      main {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+      .card.p-4 {
+        padding: 1rem !important;
+      }
+      .dt-container .dt-layout-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
+      }
+      .dt-container .dt-layout-start,
+      .dt-container .dt-layout-end {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        justify-content: flex-start !important;
+      }
+      .dt-container .eco-dt-pill {
+        display: flex !important;
+        width: 100% !important;
+      }
+      .dt-container .eco-dt-pill .dt-search {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+      .dt-container .eco-dt-pill .dt-search input.dt-input {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      .dt-container .dt-layout-end > div,
+      .dt-container .dt-layout-end .js-period-filter-form,
+      .dt-container .dt-layout-end .js-period-filter-form .input-group {
+        width: 100% !important;
+      }
+      .dt-container .dt-layout-end .js-period-filter-form .input-group {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+      }
+      .dt-container .dt-layout-end .js-period-filter-form .js-period-mode,
+      .dt-container .dt-layout-end .js-period-filter-form .js-period-val {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+      }
+      .dt-container .dt-layout-row:last-child {
+        align-items: center !important;
+        text-align: center !important;
+      }
+      .dt-container .dt-layout-row:last-child .dt-layout-start,
+      .dt-container .dt-layout-row:last-child .dt-layout-end {
+        justify-content: center !important;
+        text-align: center !important;
+      }
+      .dt-container .dt-paging {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 2px !important;
+      }
+      .table-responsive table th {
+        white-space: nowrap;
+      }
+      .eco-donut-wrap {
+        margin: 0 auto !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-light">
 
@@ -248,36 +484,41 @@
         </div>
 
         <div class="row g-4 mb-4">
-          <div class="col-lg-7">
+          <div class="col-lg-8">
             <div class="card border-0 shadow-sm p-4 h-100 bg-white rounded-1 gap-2 mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Station Collection Activity</h5>
-                  <p class="text-muted small mb-0">Daily recyclable items processed and points awarded.</p>
+                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity (Actual)</h5>
+                  <p class="text-muted small mb-0">Recorded daily totals from verified deposits.</p>
                 </div>
-                <span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">
-                  <i class="bi bi-graph-up me-1"></i>Live Trend
-                </span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Trend metric toggle">
+                  <button type="button" class="btn btn-success active" id="staffTrendToggleItems">Items</button>
+                  <button type="button" class="btn btn-outline-success" id="staffTrendTogglePoints">Points</button>
+                </div>
               </div>
-              <div style="height: 250px; position: relative;">
+              <div style="height: 255px; position: relative;">
                 <canvas id="staffDashLineChart"></canvas>
               </div>
             </div>
           </div>
 
-          <div class="col-lg-5">
+          <div class="col-lg-4">
             <div class="card border-0 shadow-sm p-4 h-100 bg-white rounded-1 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
                   <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Collected Streams</h5>
-                  <p class="text-muted small mb-0">Distribution of collected materials.</p>
+                  <p class="text-muted small mb-0">Share of recyclables by material.</p>
                 </div>
-                <span class="badge text-success px-2 py-1 small">
-                  {{ staff_stats.total_items }} Total Items
-                </span>
               </div>
-              <div style="height: 250px; position: relative;">
-                <canvas id="staffDashPieChart"></canvas>
+              <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap my-auto">
+                <div class="eco-donut-wrap">
+                  <canvas id="staffDashPieChart"></canvas>
+                  <div class="eco-donut-center">
+                    <div class="h4 fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(staff_stats.total_items) }}</div>
+                    <div class="small text-muted" style="font-size: 0.72rem;">total units</div>
+                  </div>
+                </div>
+                <div class="flex-grow-1" style="min-width: 135px;" id="staffDonutLegend"></div>
               </div>
             </div>
           </div>
@@ -300,7 +541,7 @@
                 <div class="text-center py-4 text-muted small">No deposits recorded yet.</div>
               {% else %}
                 <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0">
+                  <table class="table table-hover align-middle mb-0" id="staffDashRecentTable">
                     <thead class="table-light small">
                       <tr>
                         <th>Resident & Receipt</th>
@@ -310,7 +551,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      {% for t in all_transactions[:6] %}
+                      {% for t in all_transactions[:5] %}
                         {% set mat = t.material_name|lower %}
                         <tr>
                           <td>
@@ -423,7 +664,7 @@
           </div>
 
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0" id="staffDashResidentsTable">
               <thead class="table-light">
                 <tr>
                   <th>Resident</th>
@@ -516,7 +757,7 @@
         {% endif %}
 
         <div class="row g-4">
-          <div class="col-lg-5">
+          <div class="col-lg-6">
             <div class="card border-0 shadow-sm p-4 h-100 rounded-1 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0">1. Resident QR Scan</h5>
@@ -587,7 +828,7 @@
             </div>
           </div>
 
-          <div class="col-lg-7">
+          <div class="col-lg-6">
             <div class="card border-0 shadow-sm p-4 h-100 rounded-1 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0">2. Record Recyclables</h5>
@@ -618,7 +859,12 @@
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label small fw-semibold">Type of Recyclable Material</label>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold mb-0">Type of Recyclable Material</label>
+                    <a href="{{ url_for('measurement_criteria') }}" target="_blank" class="small text-success text-decoration-none fw-semibold">
+                      <i class="bi bi-table me-1"></i>Measurement Criteria
+                    </a>
+                  </div>
                   <select name="material_id" id="materialSelect" class="form-select" required>
                     {% for m in all_materials %}
                       <option value="{{ m.id }}" data-rate="{{ m.points_per_unit }}" data-name="{{ m.name }}" data-unit="{{ m.unit }}">
@@ -628,24 +874,35 @@
                   </select>
                 </div>
 
-                <div class="mb-4">
-                  <label class="form-label small fw-semibold">Quantity Submitted</label>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold mb-0">Quantity Submitted</label>
+                    <span class="small text-muted font-monospace" id="qtyLimitHint">Max: 100 piece</span>
+                  </div>
                   <div class="input-group">
-                    <button type="button" class="btn btn-outline-secondary rounded-start-1" onclick="adjustQty(-1);">-</button>
-                    <input type="number" name="quantity" id="quantityInput" class="form-control text-center fw-bold fs-5 rounded-0" value="1" min="1" max="1000" step="1" title="Quantity must be at least 1." required>
-                    <button type="button" class="btn btn-outline-secondary rounded-0" onclick="adjustQty(1);">+</button>
-                    <span class="input-group-text bg-light text-muted rounded-end-1" id="unitLabel">piece</span>
+                    <button type="button" class="btn btn-outline-secondary rounded-start-1 px-3" onclick="adjustQty(-1);">-</button>
+                    <input type="number" name="quantity" id="quantityInput" class="form-control text-center fw-bold fs-5 rounded-0" value="1" min="1" max="100" step="1" title="Quantity must be within limit." required>
+                    <button type="button" class="btn btn-outline-secondary rounded-0 px-3" onclick="adjustQty(1);">+</button>
+                    <span class="input-group-text bg-light text-muted rounded-end-1 px-3" id="unitLabel">piece</span>
+                  </div>
+                  <div class="messenger-error-msg" id="qtyLimitErr" style="display: none;">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span class="msg-text">Maximum allowed quantity is 100.</span>
                   </div>
                 </div>
 
-                <div class="card bg-light border-0 p-3 mb-3 rounded-1 gap-2">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="text-muted small">Calculated EcoPoints to Award:</span>
+                <div class="card bg-light border p-3 mb-3 rounded-1">
+                  <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">
+                    <span class="text-muted small fw-semibold">Calculated EcoPoints to Award:</span>
                     <span class="fs-4 fw-bold text-success" id="pointsAwardedPreview">+5 EcoPoints</span>
                   </div>
-                  <div class="d-flex justify-content-between align-items-center small text-muted">
-                    <span>Projected New Balance:</span>
-                    <span class="fw-bold text-dark" id="projectedBalancePreview">-</span>
+                  <div class="small text-dark fw-semibold mb-2" id="previewResidentLine">
+                    {% if prefill_resident %}{{ prefill_resident.full_name }} &middot; {{ "{:,}".format(prefill_resident.points) }} pts{% else %}No resident selected{% endif %}
+                  </div>
+                  <hr class="my-2">
+                  <div class="d-flex justify-content-between align-items-center small">
+                    <span class="text-muted fw-semibold">Projected New Balance:</span>
+                    <span class="fw-bold text-dark fs-6" id="projectedBalancePreview">-</span>
                   </div>
                 </div>
 
@@ -664,19 +921,28 @@
           <p class="text-muted mb-0">Complete audit log of recyclables recorded at this station.</p>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div class="input-group input-group-sm" style="max-width: 320px;">
-            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-              <i class="bi bi-search text-muted"></i>
-            </span>
-            <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search deposit history..." data-target="#staffHistoryTable">
+        <div class="d-none">
+          <div id="staffHistoryToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
+            <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+              <input type="hidden" name="tab" value="history">
+              <div class="input-group input-group-sm" style="width: auto;">
+                <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                  <option value="all" {% if staff_period == 'all' %}selected{% endif %}>All Time</option>
+                  <option value="daily" {% if staff_period == 'daily' %}selected{% endif %}>By Date</option>
+                  <option value="monthly" {% if staff_period == 'monthly' %}selected{% endif %}>By Month</option>
+                  <option value="yearly" {% if staff_period == 'yearly' %}selected{% endif %}>By Year</option>
+                </select>
+                <input type="{{ 'date' if staff_period == 'daily' else ('month' if staff_period == 'monthly' else ('number' if staff_period == 'yearly' else 'text')) }}" name="period_val" value="{{ staff_period_val }}" class="form-control js-period-val {% if staff_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if staff_period == 'daily' else (today_month if staff_period == 'monthly' else today_year) }}">
+              </div>
+            </form>
+            <span class="badge bg-light text-dark border dt-toolbar-stat-badge">Total Deposits: {{ all_transactions|length }}</span>
           </div>
-          <span class="badge bg-light text-dark border px-3 py-2">Total Deposits: {{ all_transactions|length }}</span>
         </div>
 
         <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="staffHistoryTable" data-paginate="true" data-page-size="15">
+            <table class="table table-hover align-middle mb-0" id="staffHistoryTable">
               <thead class="table-light">
                 <tr>
                   <th>Receipt #</th>
@@ -731,22 +997,6 @@
               </tbody>
             </table>
           </div>
-          {% if all_transactions %}
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top pagination-container" data-target="#staffHistoryTable">
-              <div class="text-muted small pagination-info">
-                Showing 1 to {{ 15 if all_transactions|length > 15 else all_transactions|length }} of {{ all_transactions|length }} entries
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-prev" disabled>
-                  <i class="bi bi-arrow-left me-1"></i> Prev
-                </button>
-                <span class="small fw-semibold text-muted px-2 pagination-page-indicator">Page 1 of 1</span>
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-next" {% if all_transactions|length <= 15 %}disabled{% endif %}>
-                  Next <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
-            </div>
-          {% endif %}
         </div>
 
       {% elif tab == 'claims' %}
@@ -755,19 +1005,28 @@
           <p class="text-muted mb-0">Verify resident claim voucher codes and release physical items.</p>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div class="input-group input-group-sm" style="max-width: 320px;">
-            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-              <i class="bi bi-search text-muted"></i>
-            </span>
-            <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search vouchers or residents..." data-target="#staffClaimsTable">
+        <div class="d-none">
+          <div id="staffClaimsToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
+            <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+              <input type="hidden" name="tab" value="claims">
+              <div class="input-group input-group-sm" style="width: auto;">
+                <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                  <option value="all" {% if staff_period == 'all' %}selected{% endif %}>All Time</option>
+                  <option value="daily" {% if staff_period == 'daily' %}selected{% endif %}>By Date</option>
+                  <option value="monthly" {% if staff_period == 'monthly' %}selected{% endif %}>By Month</option>
+                  <option value="yearly" {% if staff_period == 'yearly' %}selected{% endif %}>By Year</option>
+                </select>
+                <input type="{{ 'date' if staff_period == 'daily' else ('month' if staff_period == 'monthly' else ('number' if staff_period == 'yearly' else 'text')) }}" name="period_val" value="{{ staff_period_val }}" class="form-control js-period-val {% if staff_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if staff_period == 'daily' else (today_month if staff_period == 'monthly' else today_year) }}">
+              </div>
+            </form>
+            <span class="badge bg-light text-dark border dt-toolbar-stat-badge">Total Claims: {{ all_redemptions|length }}</span>
           </div>
-          <span class="badge bg-light text-dark border px-3 py-2">Total Claims: {{ all_redemptions|length }}</span>
         </div>
 
         <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="staffClaimsTable" data-paginate="true" data-page-size="15">
+            <table class="table table-hover align-middle mb-0" id="staffClaimsTable">
               <thead class="table-light">
                 <tr>
                   <th>Voucher Code</th>
@@ -824,22 +1083,6 @@
               </tbody>
             </table>
           </div>
-          {% if all_redemptions %}
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top pagination-container" data-target="#staffClaimsTable">
-              <div class="text-muted small pagination-info">
-                Showing 1 to {{ 15 if all_redemptions|length > 15 else all_redemptions|length }} of {{ all_redemptions|length }} entries
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-prev" disabled>
-                  <i class="bi bi-arrow-left me-1"></i> Prev
-                </button>
-                <span class="small fw-semibold text-muted px-2 pagination-page-indicator">Page 1 of 1</span>
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-next" {% if all_redemptions|length <= 15 %}disabled{% endif %}>
-                  Next <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
-            </div>
-          {% endif %}
         </div>
 
       {% elif tab == 'residents' %}
@@ -848,19 +1091,28 @@
           <p class="text-muted mb-0">Registered members in Barangay Pinagkawitan, Lipa City eligible for EcoPoints.</p>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-          <div class="input-group input-group-sm" style="max-width: 320px;">
-            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3">
-              <i class="bi bi-search text-muted"></i>
-            </span>
-            <input type="text" class="form-control border-start-0 rounded-end-pill pe-3 table-search-input" placeholder="Search resident name or QR..." data-target="#staffResidentsTable">
+        <div class="d-none">
+          <div id="staffResidentsToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
+            <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+              <input type="hidden" name="tab" value="residents">
+              <div class="input-group input-group-sm" style="width: auto;">
+                <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                  <option value="all" {% if staff_period == 'all' %}selected{% endif %}>All Time</option>
+                  <option value="daily" {% if staff_period == 'daily' %}selected{% endif %}>By Date</option>
+                  <option value="monthly" {% if staff_period == 'monthly' %}selected{% endif %}>By Month</option>
+                  <option value="yearly" {% if staff_period == 'yearly' %}selected{% endif %}>By Year</option>
+                </select>
+                <input type="{{ 'date' if staff_period == 'daily' else ('month' if staff_period == 'monthly' else ('number' if staff_period == 'yearly' else 'text')) }}" name="period_val" value="{{ staff_period_val }}" class="form-control js-period-val {% if staff_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if staff_period == 'daily' else (today_month if staff_period == 'monthly' else today_year) }}">
+              </div>
+            </form>
+            <span class="badge bg-light text-dark border dt-toolbar-stat-badge">Total Residents: {{ residents_list|length }}</span>
           </div>
-          <span class="badge bg-light text-dark px-3 py-2">Total Residents: {{ all_residents|length }}</span>
         </div>
 
         <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3">
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="staffResidentsTable" data-paginate="true" data-page-size="15">
+            <table class="table table-hover align-middle mb-0" id="staffResidentsTable">
               <thead class="table-light">
                 <tr>
                   <th>ID</th>
@@ -889,22 +1141,6 @@
               </tbody>
             </table>
           </div>
-          {% if residents_list %}
-            <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top pagination-container" data-target="#staffResidentsTable">
-              <div class="text-muted small pagination-info">
-                Showing 1 to {{ 15 if residents_list|length > 15 else residents_list|length }} of {{ residents_list|length }} entries
-              </div>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-prev" disabled>
-                  <i class="bi bi-arrow-left me-1"></i> Prev
-                </button>
-                <span class="small fw-semibold text-muted px-2 pagination-page-indicator">Page 1 of 1</span>
-                <button type="button" class="btn btn-sm btn-outline-success btn-pill px-3 pagination-next" {% if residents_list|length <= 15 %}disabled{% endif %}>
-                  Next <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-              </div>
-            </div>
-          {% endif %}
         </div>
       {% elif tab == 'verifications' %}
         <div class="row g-3 align-items-start mb-4" id="verificationsWorkspace">
@@ -1088,8 +1324,25 @@
 
         <div class="card border-0 shadow-sm p-4 bg-white rounded-1 gap-2 mb-3">
           <h5 class="fw-bold mb-3" style="color: var(--eco-forest);">Recently Verified Residents ({{ verified_verifications|length }})</h5>
+          <div class="d-none">
+            <div id="recentlyVerifiedToolbarBtns" class="d-inline-flex align-items-center gap-2 flex-wrap">
+              <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+                <input type="hidden" name="tab" value="verifications">
+                <div class="input-group input-group-sm" style="width: auto;">
+                  <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                  <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                    <option value="all" {% if staff_period == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="daily" {% if staff_period == 'daily' %}selected{% endif %}>By Date</option>
+                    <option value="monthly" {% if staff_period == 'monthly' %}selected{% endif %}>By Month</option>
+                    <option value="yearly" {% if staff_period == 'yearly' %}selected{% endif %}>By Year</option>
+                  </select>
+                  <input type="{{ 'date' if staff_period == 'daily' else ('month' if staff_period == 'monthly' else ('number' if staff_period == 'yearly' else 'text')) }}" name="period_val" value="{{ staff_period_val }}" class="form-control js-period-val {% if staff_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if staff_period == 'daily' else (today_month if staff_period == 'monthly' else today_year) }}">
+                </div>
+              </form>
+            </div>
+          </div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0" id="recentlyVerifiedTable">
               <thead class="table-light">
                 <tr>
                   <th>Resident</th>
@@ -1215,6 +1468,14 @@ function normalizeQr(text) {
   return m ? m[0].toUpperCase() : t;
 }
 
+function getCurrentMaxQty() {
+  const matSelect = document.getElementById('materialSelect');
+  if (!matSelect) return 100;
+  const opt = matSelect.options[matSelect.selectedIndex];
+  const unit = (opt && opt.getAttribute('data-unit') || 'piece').toLowerCase();
+  return unit === 'kg' ? 50 : 100;
+}
+
 function updateCalculation() {
   const matSelect = document.getElementById('materialSelect');
   if (!matSelect) return;
@@ -1222,8 +1483,23 @@ function updateCalculation() {
   if (!opt) return;
   const rate = parseInt(opt.getAttribute('data-rate') || '1', 10);
   const unit = opt.getAttribute('data-unit') || 'piece';
+  const maxQty = unit.toLowerCase() === 'kg' ? 50 : 100;
   const qtyInput = document.getElementById('quantityInput');
-  const qty = Math.max(1, parseInt((qtyInput && qtyInput.value) || '1', 10));
+  const errEl = document.getElementById('qtyLimitErr');
+  const hintEl = document.getElementById('qtyLimitHint');
+
+  if (qtyInput) qtyInput.max = String(maxQty);
+  if (hintEl) hintEl.textContent = 'Max: ' + maxQty + ' ' + unit;
+
+  const rawQty = parseInt((qtyInput && qtyInput.value) || '1', 10);
+  const isOver = isNaN(rawQty) || rawQty < 1 || rawQty > maxQty;
+  if (qtyInput) qtyInput.classList.toggle('is-invalid', isOver);
+  if (errEl) {
+    errEl.style.display = isOver ? 'flex' : 'none';
+    const txt = errEl.querySelector('.msg-text');
+    if (txt) txt.textContent = 'Quantity must be between 1 and ' + maxQty + ' ' + unit + '.';
+  }
+  const qty = Math.max(1, Math.min(maxQty, isNaN(rawQty) ? 1 : rawQty));
 
   const awarded = rate * qty;
   const newBal = currentResidentPoints + awarded;
@@ -1232,14 +1508,22 @@ function updateCalculation() {
   if (uLbl) uLbl.textContent = unit;
   const ptsPrev = document.getElementById('pointsAwardedPreview');
   if (ptsPrev) ptsPrev.textContent = '+' + awarded.toLocaleString() + ' EcoPoints';
+  const resPrev = document.getElementById('previewResidentLine');
+  if (resPrev) {
+    resPrev.textContent = currentResidentName
+      ? (currentResidentName + ' · ' + currentResidentPoints.toLocaleString() + ' pts')
+      : 'No resident selected';
+  }
   const balPrev = document.getElementById('projectedBalancePreview');
   if (balPrev) balPrev.textContent = newBal.toLocaleString() + ' EcoPoints';
 }
 
 function adjustQty(delta) {
   const input = document.getElementById('quantityInput');
+  const maxQty = getCurrentMaxQty();
   let val = parseInt(input.value || '1', 10) + delta;
   if (val < 1) val = 1;
+  if (val > maxQty) val = maxQty;
   input.value = val;
   updateCalculation();
 }
@@ -1467,15 +1751,7 @@ function renderStaffCharts() {
             maintainAspectRatio: false,
             plugins: {
               legend: {
-                display: true,
-                position: 'bottom',
-                labels: {
-                  usePointStyle: true,
-                  pointStyle: 'circle',
-                  boxWidth: 8,
-                  padding: 12,
-                  font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
-                }
+                display: false
               },
               tooltip: {
                 callbacks: {
@@ -1488,36 +1764,49 @@ function renderStaffCharts() {
                 }
               }
             },
-            cutout: '66%'
+            cutout: '68%'
           }
         });
+        const staffLegendEl = document.getElementById('staffDonutLegend');
+        if (staffLegendEl) {
+          const total = catData.reduce((a, b) => a + (Number(b) || 0), 0);
+          staffLegendEl.innerHTML = catLabels.slice(0, 5).map((lbl, i) => {
+            const val = Number(catData[i]) || 0;
+            const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+            return '<div class="d-flex align-items-center justify-content-between gap-2 mb-2 small">'
+              + '<span class="d-flex align-items-center gap-2 text-truncate">'
+              + '<span class="rounded-circle flex-shrink-0" style="width:9px;height:9px;background-color:' + (catColors[i] || '#198754') + ';"></span>'
+              + '<span class="text-dark fw-medium text-truncate">' + lbl + '</span></span>'
+              + '<span class="text-muted font-monospace flex-shrink-0">' + val + ' <span class="text-secondary">(' + pct + '%)</span></span>'
+              + '</div>';
+          }).join('') || '<div class="text-muted small text-center">No materials logged yet.</div>';
+        }
       }
 
       if (staffDashLine) {
-        new Chart(staffDashLine.getContext('2d'), {
+        let sLabels = labels;
+        let sItems = itemsData;
+        let sPoints = pointsData;
+        if (Array.isArray(labels) && labels.length === 1) {
+          sLabels = [labels[0] + ' Start', labels[0], labels[0] + ' End'];
+          sItems = [0, itemsData[0] || 0, itemsData[0] || 0];
+          sPoints = [0, pointsData[0] || 0, pointsData[0] || 0];
+        }
+        const staffTrendChart = new Chart(staffDashLine.getContext('2d'), {
           type: 'line',
           data: {
-            labels: labels,
+            labels: sLabels,
             datasets: [
               {
-                label: 'Items Gathered',
-                data: itemsData,
+                label: 'Actual Items',
+                data: sItems,
                 borderColor: '#198754',
-                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                backgroundColor: 'rgba(25, 135, 84, 0.14)',
+                borderWidth: 2.5,
                 fill: true,
                 tension: 0.35,
-                pointRadius: 4,
+                pointRadius: 3.5,
                 pointBackgroundColor: '#198754'
-              },
-              {
-                label: 'Points Distributed',
-                data: pointsData,
-                borderColor: '#0d6efd',
-                backgroundColor: 'rgba(13, 110, 253, 0.05)',
-                fill: true,
-                tension: 0.35,
-                pointRadius: 4,
-                pointBackgroundColor: '#0d6efd'
               }
             ]
           },
@@ -1527,8 +1816,10 @@ function renderStaffCharts() {
             plugins: {
               legend: {
                 position: 'top',
+                align: 'start',
                 labels: {
-                  boxWidth: 12,
+                  usePointStyle: true,
+                  boxWidth: 10,
                   font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
                 }
               }
@@ -1546,6 +1837,34 @@ function renderStaffCharts() {
             }
           }
         });
+        const sBtnItems = document.getElementById('staffTrendToggleItems');
+        const sBtnPoints = document.getElementById('staffTrendTogglePoints');
+        if (sBtnItems && sBtnPoints) {
+          sBtnItems.addEventListener('click', function() {
+            sBtnItems.classList.add('btn-success', 'active');
+            sBtnItems.classList.remove('btn-outline-success');
+            sBtnPoints.classList.remove('btn-success', 'active');
+            sBtnPoints.classList.add('btn-outline-success');
+            staffTrendChart.data.datasets[0].label = 'Actual Items';
+            staffTrendChart.data.datasets[0].data = sItems;
+            staffTrendChart.data.datasets[0].borderColor = '#198754';
+            staffTrendChart.data.datasets[0].backgroundColor = 'rgba(25, 135, 84, 0.14)';
+            staffTrendChart.data.datasets[0].pointBackgroundColor = '#198754';
+            staffTrendChart.update();
+          });
+          sBtnPoints.addEventListener('click', function() {
+            sBtnPoints.classList.add('btn-success', 'active');
+            sBtnPoints.classList.remove('btn-outline-success');
+            sBtnItems.classList.remove('btn-success', 'active');
+            sBtnItems.classList.add('btn-outline-success');
+            staffTrendChart.data.datasets[0].label = 'Actual Points';
+            staffTrendChart.data.datasets[0].data = sPoints;
+            staffTrendChart.data.datasets[0].borderColor = '#0d6efd';
+            staffTrendChart.data.datasets[0].backgroundColor = 'rgba(13, 110, 253, 0.08)';
+            staffTrendChart.data.datasets[0].pointBackgroundColor = '#0d6efd';
+            staffTrendChart.update();
+          });
+        }
       }
       usedChart = true;
     } catch (err) {
@@ -2103,6 +2422,146 @@ document.addEventListener('DOMContentLoaded', function() {
 
     renderVerifPage();
   }
+});
+</script>
+<script src="https://cdn.datatables.net/v/dt/dt-3.1.5/datatables.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DataTable === 'undefined') return;
+  const staffTables = [
+    { id: 'staffHistoryTable', empty: 'No recycling transactions yet.', placeholder: 'Search deposits...', noSortLast: false },
+    { id: 'staffClaimsTable', empty: 'No reward claims yet.', placeholder: 'Search', noSortLast: true },
+    { id: 'staffResidentsTable', empty: 'No residents registered yet.', placeholder: 'Search residents...', noSortLast: true },
+    { id: 'pendingVerifTable', empty: 'No pending verifications.', placeholder: 'Search pending residents...', noSortLast: true },
+    { id: 'recentlyVerifiedTable', empty: 'No verified residents found.', placeholder: 'Search verified residents...', noSortLast: false }
+  ];
+  const staffToolbarMap = {
+    staffHistoryTable: 'staffHistoryToolbarBtns',
+    staffClaimsTable: 'staffClaimsToolbarBtns',
+    staffResidentsTable: 'staffResidentsToolbarBtns',
+    recentlyVerifiedTable: 'recentlyVerifiedToolbarBtns'
+  };
+  staffTables.forEach(function(cfg) {
+    const el = document.getElementById(cfg.id);
+    if (!el) return;
+    const btnsId = staffToolbarMap[cfg.id];
+    const btns = btnsId ? document.getElementById(btnsId) : null;
+    if (el.querySelector('tbody td[colspan]')) {
+      if (btns && btns.parentElement && btns.parentElement.classList.contains('d-none')) {
+        btns.parentElement.classList.remove('d-none');
+        btns.parentElement.classList.add('d-flex', 'justify-content-end', 'mb-3');
+      }
+      return;
+    }
+    el.classList.add('display', 'stripe', 'hover');
+    const opts = {
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      language: {
+        searchPlaceholder: cfg.placeholder || 'Search...',
+        emptyTable: cfg.empty
+      }
+    };
+    if (cfg.noSortLast) {
+      opts.columnDefs = [{ orderable: false, targets: -1 }];
+    }
+    new DataTable('#' + cfg.id, opts);
+    if (btns) {
+      const wrapper = el.closest('.dt-container');
+      const endCell = wrapper ? wrapper.querySelector('.dt-layout-row:first-child .dt-layout-end') : null;
+      if (endCell) {
+        endCell.classList.add('d-flex', 'align-items-center', 'justify-content-end', 'gap-2', 'flex-wrap');
+        endCell.appendChild(btns);
+      }
+    }
+  });
+
+  document.querySelectorAll('.js-period-filter-form').forEach(function(formEl) {
+    const modeEl = formEl.querySelector('.js-period-mode');
+    const valEl = formEl.querySelector('.js-period-val');
+    if (!modeEl || !valEl) return;
+    const nowInit = new Date();
+    const initY = String(nowInit.getFullYear());
+    const initM = String(nowInit.getMonth() + 1).padStart(2, '0');
+    const initD = String(nowInit.getDate()).padStart(2, '0');
+    if (modeEl.value === 'daily') valEl.max = initY + '-' + initM + '-' + initD;
+    if (modeEl.value === 'monthly') valEl.max = initY + '-' + initM;
+    if (modeEl.value === 'yearly') valEl.max = initY;
+    modeEl.addEventListener('change', function() {
+      const m = this.value;
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      if (m === 'all') {
+        valEl.classList.add('d-none');
+        valEl.value = '';
+        valEl.removeAttribute('max');
+      } else if (m === 'daily') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'date';
+        valEl.max = yyyy + '-' + mm + '-' + dd;
+        valEl.value = yyyy + '-' + mm + '-' + dd;
+      } else if (m === 'monthly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'month';
+        valEl.max = yyyy + '-' + mm;
+        valEl.value = yyyy + '-' + mm;
+      } else if (m === 'yearly') {
+        valEl.classList.remove('d-none');
+        valEl.type = 'number';
+        valEl.max = yyyy;
+        valEl.value = yyyy;
+      }
+      formEl.submit();
+    });
+    valEl.addEventListener('change', function() {
+      if (this.max && this.value && this.value > this.max) this.value = this.max;
+      if (this.value) formEl.submit();
+    });
+  });
+
+  ['staffDashRecentTable', 'staffDashResidentsTable'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (!el || el.querySelector('tbody td[colspan]')) return;
+    el.classList.add('display', 'stripe', 'hover');
+    new DataTable('#' + id, {
+      paging: false,
+      searching: false,
+      info: false,
+      lengthChange: false,
+      order: [],
+      language: { emptyTable: 'No records available.' }
+    });
+  });
+
+  document.querySelectorAll('table').forEach(function(tbl) {
+    if (tbl.classList.contains('dataTable') || tbl.closest('.dt-container')) return;
+    if (!tbl.querySelector('thead') || !tbl.querySelector('tbody')) return;
+    if (tbl.querySelector('tbody td[colspan]')) return;
+    tbl.classList.add('display', 'stripe', 'hover');
+    new DataTable(tbl, {
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      language: { searchPlaceholder: 'Search records...', emptyTable: 'No records available.' }
+    });
+  });
+  document.querySelectorAll('.dt-container').forEach(function(c) {
+    const inp = c.querySelector('.dt-search input.dt-input');
+    if (inp && !inp.getAttribute('placeholder')) inp.setAttribute('placeholder', 'Search...');
+    if (c.querySelector('.eco-dt-pill')) return;
+    const row = c.querySelector('.dt-layout-row:first-child');
+    const search = row ? row.querySelector('.dt-search') : null;
+    const length = row ? row.querySelector('.dt-length') : null;
+    const start = row ? row.querySelector('.dt-layout-start') : null;
+    if (row && search && length && start) {
+      const pill = document.createElement('div');
+      pill.className = 'eco-dt-pill';
+      pill.appendChild(search);
+      pill.appendChild(length);
+      start.appendChild(pill);
+    }
+  });
 });
 </script>
 </body>
