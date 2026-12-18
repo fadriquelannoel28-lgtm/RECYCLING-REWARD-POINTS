@@ -473,12 +473,14 @@
               <li><a class="dropdown-item text-danger rounded-3" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
             </ul>
           </div>
-        {% else %}
+        {% elif active_page != 'login' %}
           <a href="{{ url_for('login') }}" class="btn btn-outline-success px-3 btn-pill">Login</a>
           <a href="{{ url_for('register') }}" class="btn btn-accent px-4 btn-pill">
             <span>Join Free</span>
             <i class="bi bi-arrow-right"></i>
           </a>
+        {% else %}
+          <span class="d-none d-lg-inline-block" style="width: 152px;" aria-hidden="true"></span>
         {% endif %}
       </div>
     </div>
@@ -1041,6 +1043,33 @@ document.addEventListener('DOMContentLoaded', function() {
       start.appendChild(pill);
     }
   });
+  (function() {
+    const KEY = 'eco_restore_scroll';
+    const curTab = new URLSearchParams(window.location.search).get('tab') || '';
+    function saveScroll() {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({ path: window.location.pathname, tab: curTab, y: window.scrollY }));
+      } catch (e) {}
+    }
+    const origSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function() {
+      if ((this.getAttribute('method') || 'GET').toUpperCase() === 'GET') saveScroll();
+      return origSubmit.apply(this, arguments);
+    };
+    document.addEventListener('submit', function(e) {
+      if (e.target && (e.target.getAttribute('method') || 'GET').toUpperCase() === 'GET') saveScroll();
+    });
+    try {
+      const raw = sessionStorage.getItem(KEY);
+      if (raw) {
+        sessionStorage.removeItem(KEY);
+        const saved = JSON.parse(raw);
+        if (saved && saved.path === window.location.pathname && saved.tab === curTab && typeof saved.y === 'number') {
+          requestAnimationFrame(function() { window.scrollTo(0, saved.y); });
+        }
+      }
+    } catch (e) {}
+  })();
 });
 </script>
 </body>

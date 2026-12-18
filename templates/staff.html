@@ -214,6 +214,34 @@
     .js-period-filter-form .js-period-mode:has(+ .js-period-val:not(.d-none)) {
       border-radius: 0 !important;
     }
+    .eco-period-capsule .input-group {
+      border-radius: 9999px !important;
+      overflow: hidden !important;
+      height: 34px !important;
+    }
+    .eco-period-capsule .input-group-text,
+    .eco-period-capsule .form-select,
+    .eco-period-capsule .form-control {
+      height: 34px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 32px !important;
+      font-size: 0.84rem !important;
+      border-color: #198754 !important;
+    }
+    .eco-period-capsule .input-group-text {
+      border-radius: 9999px 0 0 9999px !important;
+      border-right: 0 !important;
+      padding-left: 0.75rem !important;
+      padding-right: 0.5rem !important;
+    }
+    .eco-period-capsule .js-period-mode,
+    .eco-period-capsule .js-period-val {
+      border-radius: 0 9999px 9999px 0 !important;
+    }
+    .eco-period-capsule .js-period-mode:has(+ .js-period-val:not(.d-none)) {
+      border-radius: 0 !important;
+    }
     html, body {
       overflow-x: clip;
       max-width: 100%;
@@ -254,9 +282,15 @@
         min-width: 0 !important;
       }
       .dt-container .dt-layout-end > div,
+      .dt-container .dt-layout-end form,
+      .dt-container .dt-layout-end form > select,
       .dt-container .dt-layout-end .js-period-filter-form,
       .dt-container .dt-layout-end .js-period-filter-form .input-group {
         width: 100% !important;
+      }
+      .eco-period-capsule,
+      .eco-period-capsule .input-group {
+        max-width: 100% !important;
       }
       .dt-container .dt-layout-end .js-period-filter-form .input-group {
         display: flex !important;
@@ -313,17 +347,9 @@
     </div>
 
     <div class="d-flex align-items-center gap-3">
-      <span class="text-dark small fw-semibold d-none d-sm-inline">
+      <span class="text-dark small fw-semibold">
         <i class="bi bi-person-badge text-success me-1"></i>{{ current_user.full_name }}
       </span>
-      <a href="{{ url_for('account') }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
-        <i class="bi bi-person-gear"></i>
-        <span>Account</span>
-      </a>
-      <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1">
-        <i class="bi bi-box-arrow-right"></i>
-        <span>Logout</span>
-      </a>
     </div>
   </div>
 </nav>
@@ -382,6 +408,13 @@
             {% if pending_verifications_count > 0 %}
               <span class="badge rounded-pill {% if tab == 'verifications' %}bg-white text-success{% else %}bg-warning text-dark{% endif %}">{{ pending_verifications_count }}</span>
             {% endif %}
+          </a>
+          <hr class="my-2">
+          <a href="{{ url_for('account') }}" class="nav-link py-2 px-3 text-dark">
+            <i class="bi bi-person-gear me-2"></i> Account
+          </a>
+          <a href="{{ url_for('logout') }}" class="nav-link py-2 px-3 text-danger">
+            <i class="bi bi-box-arrow-right me-2"></i> Logout
           </a>
         </nav>
       </div>
@@ -488,12 +521,27 @@
             <div class="card border-0 shadow-sm p-4 h-100 bg-white rounded-1 gap-2 mb-3">
               <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity (Actual)</h5>
+                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity</h5>
                   <p class="text-muted small mb-0">Recorded daily totals from verified deposits.</p>
                 </div>
-                <div class="btn-group btn-group-sm" role="group" aria-label="Trend metric toggle">
-                  <button type="button" class="btn btn-success active" id="staffTrendToggleItems">Items</button>
-                  <button type="button" class="btn btn-outline-success" id="staffTrendTogglePoints">Points</button>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <div class="btn-group btn-group-sm rounded-pill overflow-hidden border border-success" style="height: 34px;" role="group" aria-label="Trend metric toggle">
+                    <button type="button" class="btn btn-success border-0 rounded-0 px-3 active" id="staffTrendToggleItems">Items</button>
+                    <button type="button" class="btn btn-outline-success border-0 rounded-0 px-3" id="staffTrendTogglePoints">Points</button>
+                  </div>
+                  <form action="{{ url_for('staff') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form eco-period-capsule">
+                    <input type="hidden" name="tab" value="dashboard">
+                    <div class="input-group input-group-sm" style="width: auto;">
+                      <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                      <select name="period" class="form-select fw-semibold text-success js-period-mode" style="min-width: 112px;">
+                        <option value="all" {% if staff_period == 'all' %}selected{% endif %}>All Time</option>
+                        <option value="daily" {% if staff_period == 'daily' %}selected{% endif %}>By Date</option>
+                        <option value="monthly" {% if staff_period == 'monthly' %}selected{% endif %}>By Month</option>
+                        <option value="yearly" {% if staff_period == 'yearly' %}selected{% endif %}>By Year</option>
+                      </select>
+                      <input type="{{ 'date' if staff_period == 'daily' else ('month' if staff_period == 'monthly' else ('number' if staff_period == 'yearly' else 'text')) }}" name="period_val" value="{{ staff_period_val }}" class="form-control js-period-val {% if staff_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if staff_period == 'daily' else (today_month if staff_period == 'monthly' else today_year) }}">
+                    </div>
+                  </form>
                 </div>
               </div>
               <div style="height: 255px; position: relative;">
@@ -514,7 +562,7 @@
                 <div class="eco-donut-wrap">
                   <canvas id="staffDashPieChart"></canvas>
                   <div class="eco-donut-center">
-                    <div class="h4 fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(staff_stats.total_items) }}</div>
+                    <div class="h4 fw-bold mb-0" style="color: var(--eco-forest);">{{ "{:,}".format(staff_stats.stream_total_items) }}</div>
                     <div class="small text-muted" style="font-size: 0.72rem;">total units</div>
                   </div>
                 </div>
@@ -615,7 +663,7 @@
                       <div class="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-3">
                         <div class="flex-grow-1" style="min-width: 0;">
                           <div class="fw-semibold text-dark">{{ rd.resident_name|default('Resident') }}</div>
-                          <div class="small text-muted text-truncate" title="{{ rd.reward_title }}">{{ rd.reward_title }} &bull; <strong class="text-success">{{ "{:,}".format(rd.points_spent) }} pts</strong></div>
+                          <div class="small text-muted text-truncate" title="{{ rd.reward_title }}">{{ rd.reward_title }} &bull; <strong class="text-danger">-{{ "{:,}".format(rd.points_spent) }} pts</strong></div>
                           <span class="badge bg-white text-dark border font-monospace small mt-1">{{ rd.redemption_code }}</span>
                         </div>
                         <form action="{{ url_for('staff', tab='claims') }}" method="POST" class="flex-shrink-0 m-0" data-confirm-modal="true" data-confirm-title="Release Reward Item" data-confirm-message="Are you sure you want to release voucher {{ rd.redemption_code }} to the resident?" data-confirm-btn="Confirm Release" data-confirm-color="btn-success">
@@ -1044,7 +1092,7 @@
                     <td><span class="font-monospace fw-bold bg-white px-2 py-1 rounded border">{{ rd.redemption_code }}</span></td>
                     <td class="fw-semibold">{{ rd.resident_name|default('Resident') }}</td>
                     <td>{{ rd.reward_title }}</td>
-                    <td class="text-success fw-bold">{{ "{:,}".format(rd.points_spent) }} pts</td>
+                    <td class="text-danger fw-bold">-{{ "{:,}".format(rd.points_spent) }} pts</td>
                     <td class="text-muted small">{{ rd.created_at }}</td>
                     <td>
                       {% if rd.status == 'received' %}
@@ -1067,15 +1115,15 @@
                           <input type="hidden" name="staff_action" value="release_reward">
                           <input type="hidden" name="redemption_id" value="{{ rd.id }}">
                           <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-sm" data-confirm-modal="true">
-                            <i class="bi bi-box-seam me-1"></i>Release Item
+                            Release Item
                           </button>
                         </form>
                       {% elif rd.status == 'released' %}
                         <span class="badge bg-white text-primary border border-primary-subtle px-2.5 py-1 rounded-pill">
-                          <i class="bi bi-clock-history me-1"></i>Waiting for Confirmation
+                          Waiting for Confirmation
                         </span>
                       {% else %}
-                        <span class="text-success small fw-bold"><i class="bi bi-check2-all me-1"></i>Completed</span>
+                        <span class="text-success small fw-bold">Completed</span>
                       {% endif %}
                     </td>
                   </tr>
@@ -2582,6 +2630,33 @@ document.addEventListener('DOMContentLoaded', function() {
       start.appendChild(pill);
     }
   });
+  (function() {
+    const KEY = 'eco_restore_scroll';
+    const curTab = new URLSearchParams(window.location.search).get('tab') || '';
+    function saveScroll() {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({ path: window.location.pathname, tab: curTab, y: window.scrollY }));
+      } catch (e) {}
+    }
+    const origSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function() {
+      if ((this.getAttribute('method') || 'GET').toUpperCase() === 'GET') saveScroll();
+      return origSubmit.apply(this, arguments);
+    };
+    document.addEventListener('submit', function(e) {
+      if (e.target && (e.target.getAttribute('method') || 'GET').toUpperCase() === 'GET') saveScroll();
+    });
+    try {
+      const raw = sessionStorage.getItem(KEY);
+      if (raw) {
+        sessionStorage.removeItem(KEY);
+        const saved = JSON.parse(raw);
+        if (saved && saved.path === window.location.pathname && saved.tab === curTab && typeof saved.y === 'number') {
+          requestAnimationFrame(function() { window.scrollTo(0, saved.y); });
+        }
+      }
+    } catch (e) {}
+  })();
 });
 </script>
 </body>

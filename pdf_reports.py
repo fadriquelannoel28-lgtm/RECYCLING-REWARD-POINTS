@@ -423,9 +423,13 @@ def generate_deposit_receipt_pdf(receipt_data):
 
     story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor('#cbd5e1'), spaceBefore=0, spaceAfter=6))
 
-    new_bal = receipt_data.get('new_total_points', 0)
-    earned = receipt_data.get('points_earned', 0)
-    prev_bal = max(0, new_bal - earned)
+    earned = int(receipt_data.get('points_earned', 0) or 0)
+    if 'previous_balance' in receipt_data and receipt_data.get('previous_balance') is not None:
+        prev_bal = max(0, int(receipt_data.get('previous_balance', 0) or 0))
+        new_bal = prev_bal + earned
+    else:
+        new_bal = int(receipt_data.get('new_total_points', 0) or 0)
+        prev_bal = max(0, new_bal - earned)
 
     summary_rows = [
         [Paragraph('Points Awarded:', label_style), Paragraph(f"+{earned} pts", pts_bold)],

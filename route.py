@@ -1434,14 +1434,13 @@ def register_routes(app):
             return redirect(url_for('staff'))
         if user and user['role'] == 'admin':
             return redirect(url_for('admin'))
-        if not user:
-            return redirect(url_for('login'))
 
         conn = get_db()
         cur = conn.cursor()
-        user_txs = [dict(r) for r in cur.execute("SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC", (user['id'],)).fetchall()]
         active_materials = [dict(r) for r in cur.execute("SELECT * FROM materials WHERE status = 'active' ORDER BY id ASC").fetchall()]
+        user_txs = [dict(r) for r in cur.execute("SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC", (user['id'],)).fetchall()] if user else []
         conn.close()
+        standards_payload = load_material_standards()
 
         bottle_points = 0
         can_points = 0
@@ -1473,7 +1472,9 @@ def register_routes(app):
             active_page='ecopoints',
             user_transactions=user_txs,
             criteria_materials=active_materials,
-            dynamic_materials=build_dynamic_material_chart(user_txs, active_materials),
+            measurement_standards=standards_payload.get('standards', []),
+            measurement_source=standards_payload.get('source', {}),
+            dynamic_materials=build_dynamic_material_chart(user_txs, active_materials) if user else [],
             total_earned_points=total_earned_points,
             bottle_points=bottle_points,
             can_points=can_points,
@@ -2185,6 +2186,7 @@ def register_routes(app):
             'recent_deposits': all_txs[:6],
             'pending_claims_list': [r for r in all_redemptions if r.get('status') == 'claimed'][:3],
             'total_items': total_items_collected,
+            'stream_total_items': total_items_collected,
             'diverted_kg': diverted_kg,
             'cat_breakdown': cat_breakdown,
             'dynamic_materials': build_dynamic_material_chart(all_txs),
@@ -2246,7 +2248,7 @@ def register_routes(app):
         resident_status_list = resident_status_all
         if tab == 'verifications' and verif_status_filter != 'all':
             resident_status_list = [r for r in resident_status_list if r['display_status'] == verif_status_filter]
-        if tab in ('history', 'claims', 'residents', 'verifications') and staff_period != 'all':
+        if tab in ('dashboard', 'history', 'claims', 'residents', 'verifications') and staff_period != 'all':
             if staff_period == 'daily':
                 if len(staff_period_val) < 10 or staff_period_val[:10] > today_date:
                     staff_period_val = today_date
@@ -2259,7 +2261,35 @@ def register_routes(app):
                 if len(staff_period_val) < 4 or staff_period_val[:4] > today_year:
                     staff_period_val = today_year
                 spref = staff_period_val[:4]
-            if tab == 'history':
+            if tab == 'dashboard':
+                stream_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(spref)]
+                stream_redemptions = [r for r in all_redemptions if str(r.get('created_at', '')).startswith(spref)]
+                stream_items = sum(int(t.get('quantity', 0)) for t in stream_txs)
+                staff_stats['total_deposits'] = len(stream_txs)
+                staff_stats['total_items'] = stream_items
+                staff_stats['stream_total_items'] = stream_items
+                staff_stats['diverted_kg'] = compute_diverted_kg(stream_txs)
+                staff_stats['total_points'] = sum(int(t.get('points_earned', 0)) for t in stream_txs)
+                staff_stats['pending_claims'] = sum(1 for r in stream_redemptions if r.get('status') == 'claimed')
+                staff_stats['dynamic_materials'] = build_dynamic_material_chart(stream_txs)
+                filt_timeline = {}
+                for t in reversed(stream_txs):
+                    dt = str(t.get('created_at', ''))[:10]
+                    if not dt:
+                        continue
+                    if dt not in filt_timeline:
+                        filt_timeline[dt] = {'items': 0, 'points': 0}
+                    filt_timeline[dt]['items'] += int(t.get('quantity', 0))
+                    filt_timeline[dt]['points'] += int(t.get('points_earned', 0))
+                if not filt_timeline:
+                    filt_dates = [spref]
+                    filt_timeline[spref] = {'items': 0, 'points': 0}
+                else:
+                    filt_dates = sorted(filt_timeline.keys())
+                staff_stats['timeline_labels'] = filt_dates
+                staff_stats['timeline_items'] = [filt_timeline[k]['items'] for k in filt_dates]
+                staff_stats['timeline_points'] = [filt_timeline[k]['points'] for k in filt_dates]
+            elif tab == 'history':
                 all_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(spref)]
             elif tab == 'claims':
                 all_redemptions = [r for r in all_redemptions if str(r.get('created_at', '')).startswith(spref)]
@@ -2327,8 +2357,8 @@ def register_routes(app):
                 pts, pts_err = _parse_bounded_int(request.form.get('mat_points', 1), 1, 100, 'Points per unit')
                 unit = request.form.get('mat_unit', 'piece').strip().lower()
                 valid_units = allowed_cat_units.get(cat)
-                if not name or len(name) < 2 or len(name) > 50:
-                    feedback = 'Material name must be between 2 and 50 characters.'
+                if not name or len(name) < 2 or len(name) > 30:
+                    feedback = 'Material name must be between 2 and 30 characters.'
                     feedback_type = 'danger'
                 elif pts_err:
                     feedback = pts_err
@@ -2355,8 +2385,8 @@ def register_routes(app):
                 pts, pts_err = _parse_bounded_int(request.form.get('mat_points', 1), 1, 100, 'Points per unit')
                 unit = request.form.get('mat_unit', 'piece').strip().lower()
                 valid_units = allowed_cat_units.get(cat)
-                if not name or len(name) < 2 or len(name) > 50:
-                    feedback = 'Material name must be between 2 and 50 characters.'
+                if not name or len(name) < 2 or len(name) > 30:
+                    feedback = 'Material name must be between 2 and 30 characters.'
                     feedback_type = 'danger'
                 elif pts_err:
                     feedback = pts_err
@@ -2596,8 +2626,11 @@ def register_routes(app):
                 if not name or not email or not password:
                     feedback = 'Please provide staff name, email, and password.'
                     feedback_type = 'danger'
-                elif not _is_valid_name(name, 2, 60):
-                    feedback = 'Staff name must be 2–60 letters only.'
+                elif len(name) > 40:
+                    feedback = 'Staff full name is too long (maximum 40 characters).'
+                    feedback_type = 'danger'
+                elif not _is_valid_name(name, 2, 40):
+                    feedback = 'Staff name must be 2–40 letters only.'
                     feedback_type = 'danger'
                 elif not _is_valid_email(email):
                     feedback = 'Please enter a valid staff email address.'
@@ -2636,8 +2669,11 @@ def register_routes(app):
                 if not name or not email:
                     feedback = 'Staff name and email are required.'
                     feedback_type = 'danger'
-                elif not _is_valid_name(name, 2, 60):
-                    feedback = 'Staff name must be 2–60 letters only.'
+                elif len(name) > 40:
+                    feedback = 'Staff full name is too long (maximum 40 characters).'
+                    feedback_type = 'danger'
+                elif not _is_valid_name(name, 2, 40):
+                    feedback = 'Staff name must be 2–40 letters only.'
                     feedback_type = 'danger'
                 elif not _is_valid_email(email):
                     feedback = 'Please enter a valid staff email address.'
@@ -2834,7 +2870,8 @@ def register_routes(app):
         today_date = now_ref.strftime('%Y-%m-%d')
         today_month = now_ref.strftime('%Y-%m')
         today_year = now_ref.strftime('%Y')
-        if tab in ('reports', 'residents', 'staff', 'monitoring') and report_period != 'all':
+        unfiltered_recent_txs = all_txs[:10]
+        if tab in ('dashboard', 'reports', 'residents', 'staff', 'monitoring') and report_period != 'all':
             if report_period == 'daily':
                 if len(report_period_val) < 10 or report_period_val[:10] > today_date:
                     report_period_val = today_date
@@ -2850,9 +2887,9 @@ def register_routes(app):
                     report_period_val = today_year
                 pref = report_period_val[:4]
                 report_period_label = f'Year: {pref}'
-            if tab in ('reports', 'monitoring'):
+            if tab in ('dashboard', 'reports', 'monitoring'):
                 all_txs = [t for t in all_txs if str(t.get('created_at', '')).startswith(pref)]
-                if tab == 'reports':
+                if tab in ('reports', 'monitoring'):
                     all_redemptions = [r for r in all_redemptions if str(r.get('created_at', '')).startswith(pref)]
             elif tab == 'residents':
                 residents_list = [r for r in residents_list if str(r.get('created_at', '')).startswith(pref)]
@@ -3026,7 +3063,7 @@ def register_routes(app):
             'active_staff_count': active_staff_count,
             'active_stations_count': active_stations_count,
             'out_of_stock_rewards': out_of_stock_rewards,
-            'recent_transactions': all_txs[:10],
+            'recent_transactions': unfiltered_recent_txs if tab == 'dashboard' else all_txs[:10],
             'material_counts': mat_counts,
             'total_items_collected': total_items_collected,
             'unique_participants': unique_participants,
@@ -3549,16 +3586,28 @@ def register_routes(app):
             JOIN users u ON t.user_id = u.id
             WHERE t.receipt_no = ?
         """, (receipt_no,)).fetchone()
-        conn.close()
         if not tx:
+            conn.close()
             if user['role'] == 'staff':
                 return redirect(url_for('staff', tab='unit'))
             elif user['role'] == 'admin':
                 return redirect(url_for('admin'))
             return redirect(url_for('dashboard'))
         tx = dict(tx)
+        prior_earned = int(cur.execute(
+            "SELECT COALESCE(SUM(points_earned), 0) FROM transactions WHERE user_id = ? AND (created_at < ? OR (created_at = ? AND id < ?))",
+            (tx['user_id'], tx['created_at'], tx['created_at'], tx['id'])
+        ).fetchone()[0] or 0)
+        prior_spent = int(cur.execute(
+            "SELECT COALESCE(SUM(points_spent), 0) FROM redemptions WHERE user_id = ? AND status != 'cancelled' AND created_at < ?",
+            (tx['user_id'], tx['created_at'])
+        ).fetchone()[0] or 0)
+        conn.close()
         if user['role'] not in ['staff', 'admin'] and user['id'] != tx['user_id']:
             return redirect(url_for('dashboard'))
+        earned_pts = int(tx.get('points_earned') or 0)
+        prev_balance = max(0, prior_earned - prior_spent)
+        new_total_balance = prev_balance + earned_pts
         mat_name = str(tx.get('material_name', ''))
         unit_label = 'piece' if ('bottle' in mat_name.lower() or 'can' in mat_name.lower()) else 'kg'
         staff_display = user['full_name'] if user['role'] in ['staff', 'admin'] else 'Barangay Staff'
@@ -3571,8 +3620,9 @@ def register_routes(app):
             'material_name': tx['material_name'],
             'quantity': tx['quantity'],
             'unit': unit_label,
-            'points_earned': tx['points_earned'],
-            'new_total_points': tx['current_points']
+            'points_earned': earned_pts,
+            'previous_balance': prev_balance,
+            'new_total_points': new_total_balance
         }
         pdf_bytes = generate_deposit_receipt_pdf(receipt_data)
         response = make_response(pdf_bytes)

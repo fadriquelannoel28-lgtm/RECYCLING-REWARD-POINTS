@@ -118,19 +118,19 @@
                             <span class="fw-semibold text-dark">{{ rd.reward_title }}</span>
                           </div>
                         </td>
-                        <td class="text-success fw-bold">{{ "{:,}".format(rd.points_spent) }} pts</td>
+                        <td class="text-danger fw-bold">-{{ "{:,}".format(rd.points_spent) }} pts</td>
                         <td class="text-muted small">{{ rd.created_at }}</td>
                         <td>
                           {% if rd.status == 'received' %}
-                            <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1 rounded-pill">
+                            <span class="badge text-success border border-success px-2.5 py-1 rounded-pill">
                               <i class="bi bi-check2-all me-1"></i>Received
                             </span>
                           {% elif rd.status == 'released' %}
-                            <span class="badge bg-info-subtle text-info border border-info px-2.5 py-1 rounded-pill">
+                            <span class="badge text-info border border-info px-2.5 py-1 rounded-pill">
                               <i class="bi bi-box-seam me-1"></i>Released by Staff
                             </span>
                           {% else %}
-                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2.5 py-1 rounded-pill">
+                            <span class="badge text-warning-emphasis border border-warning px-2.5 py-1 rounded-pill">
                               <i class="bi bi-hourglass-split me-1"></i>Ready for Handover
                             </span>
                           {% endif %}

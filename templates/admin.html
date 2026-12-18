@@ -214,6 +214,34 @@
     .js-period-filter-form .js-period-mode:has(+ .js-period-val:not(.d-none)) {
       border-radius: 0 !important;
     }
+    .eco-period-capsule .input-group {
+      border-radius: 9999px !important;
+      overflow: hidden !important;
+      height: 34px !important;
+    }
+    .eco-period-capsule .input-group-text,
+    .eco-period-capsule .form-select,
+    .eco-period-capsule .form-control {
+      height: 34px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 32px !important;
+      font-size: 0.84rem !important;
+      border-color: #198754 !important;
+    }
+    .eco-period-capsule .input-group-text {
+      border-radius: 9999px 0 0 9999px !important;
+      border-right: 0 !important;
+      padding-left: 0.75rem !important;
+      padding-right: 0.5rem !important;
+    }
+    .eco-period-capsule .js-period-mode,
+    .eco-period-capsule .js-period-val {
+      border-radius: 0 9999px 9999px 0 !important;
+    }
+    .eco-period-capsule .js-period-mode:has(+ .js-period-val:not(.d-none)) {
+      border-radius: 0 !important;
+    }
     table.dataTable thead th {
       border-bottom: 1px solid rgba(0, 0, 0, 0.3) !important;
       font-weight: 700;
@@ -299,13 +327,21 @@
       #auditSectionNav {
         width: 100% !important;
         display: flex !important;
+        flex-wrap: wrap !important;
+        border-radius: 1rem !important;
+        padding: 0.35rem !important;
+        gap: 0.35rem !important;
       }
       #auditSectionNav .js-audit-nav-btn {
-        flex: 1 1 50% !important;
+        flex: 1 1 auto !important;
         text-align: center !important;
-        font-size: 0.78rem !important;
-        padding: 0.42rem 0.5rem !important;
+        font-size: 0.76rem !important;
+        padding: 0.42rem 0.55rem !important;
         white-space: nowrap !important;
+      }
+      .eco-period-capsule,
+      .eco-period-capsule .input-group {
+        max-width: 100% !important;
       }
       .table-responsive table th {
         white-space: nowrap;
@@ -687,7 +723,7 @@
                 <div>
                   <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_items_collected) }}</div>
                   <div class="small fw-semibold text-success">
-                    <i class="bi bi-recycle me-1"></i>~{{ stats.diverted_kg }} kg diverted
+                    ~{{ stats.diverted_kg }} kg diverted
                   </div>
                 </div>
                 <div class="eco-spark-wrap">
@@ -704,7 +740,7 @@
                 <div>
                   <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ "{:,}".format(stats.total_points_issued) }}</div>
                   <div class="small fw-semibold text-success">
-                    <i class="bi bi-coin me-1"></i>Avg {{ stats.avg_points_per_deposit }} / deposit
+                    Avg {{ stats.avg_points_per_deposit }} / deposit
                   </div>
                 </div>
                 <div class="eco-spark-wrap">
@@ -720,7 +756,7 @@
               <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
                 <div>
                   <div class="h3 fw-bold mb-1" style="color: var(--eco-forest);">{{ stats.participation_rate }}%</div>
-                  <div class="small fw-semibold text-muted">
+                  <div class="small fw-semibold text-success">
                     {{ stats.unique_participants }} active &middot; {{ stats.verified_residents }} verified
                   </div>
                 </div>
@@ -754,12 +790,27 @@
             <div class="card rounded-1 border-0 shadow-sm p-4 h-100">
               <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div>
-                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity (Actual)</h5>
+                  <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Recycling Activity</h5>
                   <p class="text-muted small mb-0">Recorded daily totals from verified deposits.</p>
                 </div>
-                <div class="btn-group btn-group-sm" role="group" aria-label="Trend metric toggle">
-                  <button type="button" class="btn btn-success active" id="trendToggleItems">Items</button>
-                  <button type="button" class="btn btn-outline-success" id="trendTogglePoints">Points</button>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <div class="btn-group btn-group-sm rounded-pill overflow-hidden border border-success" style="height: 34px;" role="group" aria-label="Trend metric toggle">
+                    <button type="button" class="btn btn-success border-0 rounded-0 px-3 active" id="trendToggleItems">Items</button>
+                    <button type="button" class="btn btn-outline-success border-0 rounded-0 px-3" id="trendTogglePoints">Points</button>
+                  </div>
+                  <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form eco-period-capsule">
+                    <input type="hidden" name="tab" value="dashboard">
+                    <div class="input-group input-group-sm" style="width: auto;">
+                      <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                      <select name="period" class="form-select fw-semibold text-success js-period-mode" style="min-width: 112px;">
+                        <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                        <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                        <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                        <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+                      </select>
+                      <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" value="{{ report_period_val }}" class="form-control js-period-val {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+                    </div>
+                  </form>
                 </div>
               </div>
               <div style="height: 265px; position: relative;">
@@ -923,9 +974,9 @@
                     <td class="fw-bold text-success">{{ "{:,}".format(res.points) }} pts</td>
                     <td>
                       {% if res.status == 'inactive' %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactive</span>
+                        <span class="badge text-danger border border-danger-subtle">Inactive</span>
                       {% else %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                        <span class="badge text-success border border-success-subtle">Active</span>
                       {% endif %}
                     </td>
                     <td class="text-muted small">{{ res.created_at }}</td>
@@ -1023,9 +1074,9 @@
                     <td><span class="font-monospace bg-light px-2 py-1 rounded small border">{{ stf.qr_code }}</span></td>
                     <td>
                       {% if stf.status == 'inactive' %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactive</span>
+                        <span class="badge text-danger border border-danger-subtle">Inactive</span>
                       {% else %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active Operator</span>
+                        <span class="badge text-success border border-success-subtle">Active Operator</span>
                       {% endif %}
                     </td>
                     <td class="text-muted small">{{ stf.created_at }}</td>
@@ -1124,9 +1175,9 @@
                     <td>{{ m.unit }}</td>
                     <td>
                       {% if m.status == 'inactive' %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactive</span>
+                        <span class="badge text-danger border border-danger-subtle">Inactive</span>
                       {% else %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                        <span class="badge text-success border border-success-subtle">Active</span>
                       {% endif %}
                     </td>
                     <td class="text-end">
@@ -1325,9 +1376,12 @@
             <h3 class="fw-bold mb-1">Audit Logs</h3>
             <p class="text-muted mb-0">Monitor recycling collection logs and operational handling events.</p>
           </div>
-          <div class="d-inline-flex align-items-center gap-2 bg-white border rounded-pill p-1 shadow-sm" id="auditSectionNav">
+          <div class="d-inline-flex align-items-center gap-2 bg-white border rounded-pill p-1 shadow-sm flex-wrap" id="auditSectionNav">
             <a href="#recyclingLogsAuditCard" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold js-audit-nav-btn" data-target="recyclingLogsAuditCard">
               <i class="bi bi-recycle me-1"></i>Recycling Logs Audit
+            </a>
+            <a href="#claimsHistoryAuditCard" class="btn btn-sm btn-light text-dark rounded-pill px-3 fw-semibold js-audit-nav-btn" data-target="claimsHistoryAuditCard">
+              <i class="bi bi-gift me-1"></i>Points Spent Log
             </a>
             <a href="#handlingAuditLogCard" class="btn btn-sm btn-light text-dark rounded-pill px-3 fw-semibold js-audit-nav-btn" data-target="handlingAuditLogCard">
               <i class="bi bi-clipboard2-check me-1"></i>Handling Audit Log
@@ -1373,7 +1427,11 @@
               <tbody>
                 {% for t in all_transactions %}
                   <tr class="table-row-item">
-                    <td class="font-monospace text-muted small">{{ t.receipt_no }}</td>
+                    <td>
+                      <a href="{{ url_for('receipt_pdf', receipt_no=t.receipt_no) }}" target="_blank" class="text-decoration-none font-monospace small text-success fw-semibold" title="View official PDF receipt">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>{{ t.receipt_no }}
+                      </a>
+                    </td>
                     <td class="text-muted small">{{ t.created_at }}</td>
                     <td class="fw-semibold">{{ t.resident_name }}</td>
                     <td>{{ t.material_name }}</td>
@@ -1383,6 +1441,71 @@
                 {% else %}
                   <tr>
                     <td colspan="6" class="text-center text-muted py-4">No recycling transactions recorded for this period.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 rounded-1 gap-2 mb-3" id="claimsHistoryAuditCard" style="scroll-margin-top: 84px;">
+          <div class="mb-3">
+            <h5 class="fw-bold mb-1" style="color: var(--eco-forest);">Resident Points Spent History</h5>
+            <p class="text-muted small mb-0">Complete history of EcoPoints spent and rewards claimed by residents.</p>
+          </div>
+          <div class="d-none">
+            <div class="d-flex align-items-center gap-2 flex-wrap" id="adminClaimsAuditToolbarBtns">
+              <form action="{{ url_for('admin') }}" method="GET" class="m-0 d-inline-flex align-items-center gap-1 js-period-filter-form">
+                <input type="hidden" name="tab" value="monitoring">
+                <div class="input-group input-group-sm" style="width: auto;">
+                  <span class="input-group-text bg-white text-success"><i class="bi bi-calendar3"></i></span>
+                  <select name="period" class="form-select fw-semibold js-period-mode" style="min-width: 112px;">
+                    <option value="all" {% if report_period == 'all' %}selected{% endif %}>All Time</option>
+                    <option value="daily" {% if report_period == 'daily' %}selected{% endif %}>By Date</option>
+                    <option value="monthly" {% if report_period == 'monthly' %}selected{% endif %}>By Month</option>
+                    <option value="yearly" {% if report_period == 'yearly' %}selected{% endif %}>By Year</option>
+                  </select>
+                  <input type="{{ 'date' if report_period == 'daily' else ('month' if report_period == 'monthly' else ('number' if report_period == 'yearly' else 'text')) }}" name="period_val" value="{{ report_period_val }}" class="form-control js-period-val {% if report_period == 'all' %}d-none{% endif %}" style="max-width: 145px;" placeholder="YYYY" min="2020" max="{{ today_date if report_period == 'daily' else (today_month if report_period == 'monthly' else today_year) }}">
+                </div>
+              </form>
+              <span class="badge bg-light text-dark border px-3 d-inline-flex align-items-center" style="height: 36px; font-size: 0.85rem;">Total Claims: {{ all_redemptions|length }}</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="adminClaimsAuditTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Voucher Code</th>
+                  <th>Date &amp; Time</th>
+                  <th>Resident</th>
+                  <th>Reward Item</th>
+                  <th>Status</th>
+                  <th class="text-end">Points Spent</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for rd in all_redemptions %}
+                  <tr>
+                    <td class="font-monospace text-muted small">{{ rd.redemption_code }}</td>
+                    <td class="text-muted small">{{ rd.created_at }}</td>
+                    <td class="fw-semibold">{{ rd.resident_name }}</td>
+                    <td>{{ rd.reward_title }}</td>
+                    <td>
+                      {% if rd.status == 'received' %}
+                        <span class="badge text-success border border-success-subtle">Received</span>
+                      {% elif rd.status == 'released' %}
+                        <span class="badge text-primary border border-primary-subtle">Released</span>
+                      {% elif rd.status == 'cancelled' %}
+                        <span class="badge text-danger border border-danger-subtle">Cancelled</span>
+                      {% else %}
+                        <span class="badge text-warning-emphasis border border-warning-subtle">Ready for Handover</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end fw-bold text-danger">-{{ "{:,}".format(rd.points_spent) }} pts</td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No resident reward claims recorded for this period.</td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -1431,7 +1554,7 @@
                   <tr>
                     <td class="text-muted small">{{ h.timestamp }}</td>
                     <td>
-                      <span class="badge {% if h.type == 'Verification' %}bg-info-subtle text-info-emphasis border border-info-subtle{% else %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% endif %}">
+                      <span class="badge {% if h.type == 'Verification' %} text-info-emphasis border border-info-subtle{% else %} text-warning-emphasis border border-warning-subtle{% endif %}">
                         {{ h.type }}
                       </span>
                     </td>
@@ -1441,13 +1564,13 @@
                     <td class="small">{{ h.actor }}</td>
                     <td class="text-end">
                       {% if h.status in ('verified', 'received') %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ h.status|title }}</span>
+                        <span class="badge text-success border border-success-subtle">{{ h.status|title }}</span>
                       {% elif h.status == 'released' %}
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Released</span>
+                        <span class="badge text-primary border border-primary-subtle">Released</span>
                       {% elif h.status == 'rejected' %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+                        <span class="badge text-danger border border-danger-subtle">Rejected</span>
                       {% else %}
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">{{ h.status|title }}</span>
+                        <span class="badge text-warning-emphasis border border-warning-subtle">{{ h.status|title }}</span>
                       {% endif %}
                     </td>
                   </tr>
@@ -2293,24 +2416,28 @@
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="{{ url_for('admin', tab='staff') }}" method="POST">
+      <form action="{{ url_for('admin', tab='staff') }}" method="POST" id="addStaffForm">
         <input type="hidden" name="admin_action" value="add_staff">
         <div class="modal-body py-3 px-4">
-          <div class="row g-3 mb-3">
+          <div class="row g-3 mb-2">
             <div class="col-12 col-sm-6">
-              <label class="form-label small fw-semibold text-muted mb-1">First Name</label>
+              <label class="form-label small fw-semibold text-muted mb-1" for="addStaffFirstName">First Name</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-person"></i></span>
-                <input type="text" name="staff_first_name" class="form-control border-start-0 rounded-end-3" placeholder="Enter first name" minlength="2" maxlength="50" pattern="^[A-Za-zÀ-ÿ\s\.\-']{2,}$" title="First name must be at least 2 characters and contain letters only (no numbers)." required>
+                <input type="text" name="staff_first_name" id="addStaffFirstName" class="form-control border-start-0 rounded-end-3" placeholder="Enter first name" required>
               </div>
             </div>
             <div class="col-12 col-sm-6">
-              <label class="form-label small fw-semibold text-muted mb-1">Last Name</label>
+              <label class="form-label small fw-semibold text-muted mb-1" for="addStaffLastName">Last Name</label>
               <div class="input-group">
                 <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-person"></i></span>
-                <input type="text" name="staff_last_name" class="form-control border-start-0 rounded-end-3" placeholder="Enter last name" minlength="2" maxlength="50" pattern="^[A-Za-zÀ-ÿ\s\.\-']{2,}$" title="Last name must be at least 2 characters and contain letters only (no numbers)." required>
+                <input type="text" name="staff_last_name" id="addStaffLastName" class="form-control border-start-0 rounded-end-3" placeholder="Enter last name" required>
               </div>
             </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="text-danger small d-none" id="addStaffNameError"><i class="bi bi-exclamation-circle me-1"></i><span></span></div>
+            <small class="text-muted ms-auto" id="addStaffNameCount" style="font-size: 0.74rem;">0/40</small>
           </div>
           <div class="mb-3">
             <label class="form-label small fw-semibold text-muted mb-1">Email Address</label>
@@ -2385,16 +2512,20 @@
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="{{ url_for('admin', tab='staff') }}" method="POST">
+      <form action="{{ url_for('admin', tab='staff') }}" method="POST" id="editStaffForm">
         <input type="hidden" name="admin_action" value="edit_staff">
         <input type="hidden" name="staff_id" id="editStaffId">
         <div class="modal-body py-3 px-4">
           <div class="mb-3">
-            <label class="form-label small fw-semibold text-muted mb-1">Staff Full Name</label>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label small fw-semibold text-muted mb-0" for="editStaffName">Staff Full Name</label>
+              <small class="text-muted" id="editStaffNameCount" style="font-size: 0.74rem;">0/40</small>
+            </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-person"></i></span>
-              <input type="text" name="staff_name" id="editStaffName" class="form-control border-start-0 rounded-end-3" minlength="2" maxlength="100" pattern="^[A-Za-zÀ-ÿ\s\.\-']{2,}$" title="Full name must be at least 2 characters and contain letters only (no numbers)." required>
+              <input type="text" name="staff_name" id="editStaffName" class="form-control border-start-0 rounded-end-3" required>
             </div>
+            <div class="text-danger small mt-1 d-none" id="editStaffNameError"><i class="bi bi-exclamation-circle me-1"></i><span></span></div>
           </div>
           <div class="mb-3">
             <label class="form-label small fw-semibold text-muted mb-1">Username or Email</label>
@@ -2494,7 +2625,7 @@
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <label class="form-label small fw-semibold text-muted mb-0">Material Name</label>
-              <span class="small text-muted font-monospace" id="addMatNameCount">0/50</span>
+              <span class="small text-muted font-monospace" id="addMatNameCount">0/30</span>
             </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-box-seam"></i></span>
@@ -2502,7 +2633,7 @@
             </div>
             <div class="messenger-error-msg" id="addMatNameErr" style="display: none;">
               <i class="bi bi-exclamation-circle"></i>
-              <span class="msg-text">Material name cannot exceed 50 characters.</span>
+              <span class="msg-text">Material name cannot exceed 30 characters.</span>
             </div>
           </div>
           <div class="mb-3">
@@ -2583,7 +2714,7 @@
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <label class="form-label small fw-semibold text-muted mb-0">Material Name</label>
-              <span class="small text-muted font-monospace" id="editMatNameCount">0/50</span>
+              <span class="small text-muted font-monospace" id="editMatNameCount">0/30</span>
             </div>
             <div class="input-group">
               <span class="input-group-text bg-white text-muted border-end-0 rounded-start-3 ps-3"><i class="bi bi-recycle"></i></span>
@@ -2591,7 +2722,7 @@
             </div>
             <div class="messenger-error-msg" id="editMatNameErr" style="display: none;">
               <i class="bi bi-exclamation-circle"></i>
-              <span class="msg-text">Material name cannot exceed 50 characters.</span>
+              <span class="msg-text">Material name cannot exceed 30 characters.</span>
             </div>
           </div>
           <div class="mb-3">
@@ -3070,8 +3201,8 @@ document.addEventListener('DOMContentLoaded', function() {
   const timelineDeposits = {{ stats.timeline_deposits|tojson }};
 
   makeSparkline('sparkItems', adminCharts.timelineItems, '#198754', 'rgba(25, 135, 84, 0.14)');
-  makeSparkline('sparkPoints', adminCharts.timelinePoints, '#083c21', 'rgba(8, 60, 33, 0.12)');
-  makeSparkline('sparkDeposits', timelineDeposits, '#0d6efd', 'rgba(13, 110, 253, 0.12)');
+  makeSparkline('sparkPoints', adminCharts.timelinePoints, '#198754', 'rgba(25, 135, 84, 0.14)');
+  makeSparkline('sparkDeposits', timelineDeposits, '#198754', 'rgba(25, 135, 84, 0.14)');
   makeSparkline('sparkForecast', timelineDeposits, '#ff6b00', 'rgba(255, 107, 0, 0.14)');
 
   const adminDashLine = document.getElementById('adminDashLineChart');
@@ -3401,17 +3532,17 @@ document.addEventListener('DOMContentLoaded', function() {
     function check() {
       const len = inp.value.length;
       if (cnt) {
-        cnt.textContent = len + '/50';
-        cnt.classList.toggle('text-danger', len > 50);
-        cnt.classList.toggle('text-muted', len <= 50);
+        cnt.textContent = len + '/30';
+        cnt.classList.toggle('text-danger', len > 30);
+        cnt.classList.toggle('text-muted', len <= 30);
       }
-      if (len > 50) {
+      if (len > 30) {
         inp.classList.add('is-invalid');
-        inp.setCustomValidity('Material name cannot exceed 50 characters.');
+        inp.setCustomValidity('Material name cannot exceed 30 characters.');
         if (err) {
           err.style.display = 'flex';
           const txt = err.querySelector('.msg-text');
-          if (txt) txt.textContent = 'Material name limit is 50 characters (' + len + '/50).';
+          if (txt) txt.textContent = 'Material name limit is 30 characters (' + len + '/30).';
         }
       } else {
         inp.classList.remove('is-invalid');
@@ -3424,7 +3555,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (form) {
       form.addEventListener('submit', function(e) {
         check();
-        if (inp.value.length > 50) {
+        if (inp.value.length > 30) {
           e.preventDefault();
           inp.focus();
         }
@@ -4136,6 +4267,7 @@ document.addEventListener('DOMContentLoaded', function() {
     { id: 'adminMonitoringTable', empty: 'No recycling transactions yet.', placeholder: 'Search', noSortLast: false },
     { id: 'assignedStationsTable', empty: 'No stations registered yet.', placeholder: 'Search stations...', noSortLast: true },
     { id: 'adminTopRecyclersTable', empty: 'No recyclers yet.', placeholder: 'Search recyclers...', noSortLast: false },
+    { id: 'adminClaimsAuditTable', empty: 'No resident reward claims yet.', placeholder: 'Search reward claims...', noSortLast: false },
     { id: 'adminHandlingAuditTable', empty: 'No handling audit events yet.', placeholder: 'Search audit logs...', noSortLast: false }
   ];
   const adminDashRecentEl = document.getElementById('adminDashRecentTable');
@@ -4156,6 +4288,7 @@ document.addEventListener('DOMContentLoaded', function() {
     adminMaterialsTable: 'adminMaterialsToolbarBtns',
     adminRewardsTable: 'adminRewardsToolbarBtns',
     adminMonitoringTable: 'adminMonitoringToolbarBtns',
+    adminClaimsAuditTable: 'adminClaimsAuditToolbarBtns',
     adminHandlingAuditTable: 'adminHandlingToolbarBtns'
   };
   extraAdminTables.forEach(function(cfg) {
@@ -4229,6 +4362,119 @@ document.addEventListener('DOMContentLoaded', function() {
       targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+  (function() {
+    const nameRe = /^[A-Za-zÀ-ÿ\s.\-']+$/;
+    const addForm = document.getElementById('addStaffForm');
+    const addFirst = document.getElementById('addStaffFirstName');
+    const addLast = document.getElementById('addStaffLastName');
+    const addCount = document.getElementById('addStaffNameCount');
+    const addErr = document.getElementById('addStaffNameError');
+    function validateAddStaffName(showEmpty) {
+      if (!addFirst || !addLast) return true;
+      const f = addFirst.value.trim();
+      const l = addLast.value.trim();
+      const full = (f && l) ? (f + ' ' + l) : (f || l);
+      if (addCount) {
+        addCount.textContent = full.length + '/40';
+        addCount.classList.toggle('text-danger', full.length > 40);
+        addCount.classList.toggle('fw-bold', full.length > 40);
+        addCount.classList.toggle('text-muted', full.length <= 40);
+      }
+      let msg = '';
+      if (!full && showEmpty) msg = 'Please enter first and last name.';
+      else if (full.length > 40) msg = 'Staff full name is too long (maximum 40 characters).';
+      else if (full && full.length < 2) msg = 'Staff name must be at least 2 characters.';
+      else if (full && !nameRe.test(full)) msg = 'Staff name must contain letters only (no numbers or symbols).';
+      addFirst.classList.toggle('is-invalid', Boolean(msg));
+      addLast.classList.toggle('is-invalid', Boolean(msg));
+      if (addErr) {
+        addErr.classList.toggle('d-none', !msg);
+        const sp = addErr.querySelector('span');
+        if (sp) sp.textContent = msg;
+      }
+      return !msg;
+    }
+    if (addFirst && addLast) {
+      addFirst.addEventListener('input', function() { validateAddStaffName(false); });
+      addLast.addEventListener('input', function() { validateAddStaffName(false); });
+    }
+    if (addForm) {
+      addForm.addEventListener('submit', function(e) {
+        if (!validateAddStaffName(true)) {
+          e.preventDefault();
+          addFirst.focus();
+        }
+      });
+    }
+    const editForm = document.getElementById('editStaffForm');
+    const editName = document.getElementById('editStaffName');
+    const editCount = document.getElementById('editStaffNameCount');
+    const editErr = document.getElementById('editStaffNameError');
+    function validateEditStaffName(showEmpty) {
+      if (!editName) return true;
+      const val = editName.value.trim();
+      if (editCount) {
+        editCount.textContent = val.length + '/40';
+        editCount.classList.toggle('text-danger', val.length > 40);
+        editCount.classList.toggle('fw-bold', val.length > 40);
+        editCount.classList.toggle('text-muted', val.length <= 40);
+      }
+      let msg = '';
+      if (!val && showEmpty) msg = 'Staff full name is required.';
+      else if (val.length > 40) msg = 'Staff full name is too long (maximum 40 characters).';
+      else if (val && val.length < 2) msg = 'Staff name must be at least 2 characters.';
+      else if (val && !nameRe.test(val)) msg = 'Staff name must contain letters only (no numbers or symbols).';
+      editName.classList.toggle('is-invalid', Boolean(msg));
+      if (editErr) {
+        editErr.classList.toggle('d-none', !msg);
+        const sp = editErr.querySelector('span');
+        if (sp) sp.textContent = msg;
+      }
+      return !msg;
+    }
+    if (editName) {
+      editName.addEventListener('input', function() { validateEditStaffName(false); });
+      const editModalEl = document.getElementById('editStaffModal');
+      if (editModalEl) {
+        editModalEl.addEventListener('shown.bs.modal', function() { validateEditStaffName(false); });
+      }
+    }
+    if (editForm) {
+      editForm.addEventListener('submit', function(e) {
+        if (!validateEditStaffName(true)) {
+          e.preventDefault();
+          editName.focus();
+        }
+      });
+    }
+  })();
+  (function() {
+    const KEY = 'eco_restore_scroll';
+    const curTab = new URLSearchParams(window.location.search).get('tab') || '';
+    function saveScroll() {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({ path: window.location.pathname, tab: curTab, y: window.scrollY }));
+      } catch (e) {}
+    }
+    const origSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function() {
+      if ((this.getAttribute('method') || 'GET').toUpperCase() === 'GET') saveScroll();
+      return origSubmit.apply(this, arguments);
+    };
+    document.addEventListener('submit', function(e) {
+      if (e.target && (e.target.getAttribute('method') || 'GET').toUpperCase() === 'GET') saveScroll();
+    });
+    try {
+      const raw = sessionStorage.getItem(KEY);
+      if (raw) {
+        sessionStorage.removeItem(KEY);
+        const saved = JSON.parse(raw);
+        if (saved && saved.path === window.location.pathname && saved.tab === curTab && typeof saved.y === 'number') {
+          requestAnimationFrame(function() { window.scrollTo(0, saved.y); });
+        }
+      }
+    } catch (e) {}
+  })();
 });
 </script>
 </body>
